@@ -20,6 +20,24 @@ export async function POST(request: Request) {
       );
     }
 
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      return NextResponse.json(
+        { error: "Please provide a valid email address." },
+        { status: 400 }
+      );
+    }
+
+    if (
+      name.trim().length > 120 ||
+      subject.trim().length > 200 ||
+      message.trim().length > 4000
+    ) {
+      return NextResponse.json(
+        { error: "One or more fields exceed the allowed character limit." },
+        { status: 400 }
+      );
+    }
+
     const entry: ContactMessage = {
       id: `msg-${crypto.randomUUID()}`,
       name: name.trim(),

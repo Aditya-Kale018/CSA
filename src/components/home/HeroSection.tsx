@@ -1,12 +1,24 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight, Compass } from "lucide-react";
-import { CSA_BLADE_POLYGONS } from "@/components/brand/CSALogoMark";
-import { HeroCanvas3D } from "@/components/home/HeroCanvas3D";
+import { CSA_BLADE_POLYGONS, CSALogoMark } from "@/components/brand/CSALogoMark";
 import { MagneticLink } from "@/components/ui/MagneticButton";
+
+const HeroCanvas3D = dynamic(
+  () => import("@/components/home/HeroCanvas3D").then((m) => m.HeroCanvas3D),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="w-full h-full flex items-center justify-center">
+        <CSALogoMark size={240} className="opacity-90 drop-shadow-[0_0_48px_rgba(241,90,36,0.35)]" />
+      </div>
+    ),
+  }
+);
 
 export function HeroSection() {
   const sectionRef = useRef<HTMLElement | null>(null);

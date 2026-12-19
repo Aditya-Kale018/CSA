@@ -1,14 +1,14 @@
 -- CSA VIT Pune — Supabase PostgreSQL + Storage Schema
 -- Run this in Supabase SQL Editor when provisioning production database.
 
--- 1. Primary JSONB state store (supports zero-friction atomic sync with Next.js store)
+-- 1. Primary JSONB state store (supports atomic sync with Next.js store)
 CREATE TABLE IF NOT EXISTS public.csa_state (
   id TEXT PRIMARY KEY DEFAULT 'primary',
   payload JSONB NOT NULL,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 2. Relational normalized tables for high-scale querying & RLS policies
+-- 2. Relational normalized tables for querying & RLS policies
 CREATE TABLE IF NOT EXISTS public.events (
   id TEXT PRIMARY KEY,
   slug TEXT UNIQUE NOT NULL,
@@ -48,21 +48,13 @@ CREATE TABLE IF NOT EXISTS public.registrations (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE IF NOT EXISTS public.recruitment_applications (
+CREATE TABLE IF NOT EXISTS public.contact_messages (
   id TEXT PRIMARY KEY,
-  full_name TEXT NOT NULL,
+  name TEXT NOT NULL,
   email TEXT NOT NULL,
-  phone TEXT NOT NULL,
-  branch TEXT NOT NULL,
-  year TEXT NOT NULL,
-  prn TEXT NOT NULL,
-  preferred_role TEXT NOT NULL,
-  secondary_role TEXT,
-  portfolio_url TEXT,
-  github_url TEXT,
-  linkedin_url TEXT,
-  statement TEXT NOT NULL,
-  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'shortlisted', 'accepted', 'rejected')),
+  subject TEXT NOT NULL,
+  message TEXT NOT NULL,
+  resolved BOOLEAN NOT NULL DEFAULT FALSE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -73,41 +65,58 @@ CREATE TABLE IF NOT EXISTS public.admin_profiles (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- Enable Row Level Security
+-- Enable Row Level Security on all tables
 ALTER TABLE public.csa_state ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.registrations ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.recruitment_applications ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.contact_messages ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.admin_profiles ENABLE ROW LEVEL SECURITY;
 
 -- Public read access for published events
 CREATE POLICY "Public read events" ON public.events
   FOR SELECT USING (true);
 
--- Public insert access for event registrations & recruitment applications
+-- Public insert access for event registrations & contact messages
 CREATE POLICY "Public create registration" ON public.registrations
   FOR INSERT WITH CHECK (true);
 
-CREATE POLICY "Public create recruitment application" ON public.recruitment_applications
+CREATE POLICY "Public create contact message" ON public.contact_messages
   FOR INSERT WITH CHECK (true);
 
--- Admin read/write policies (service_role bypasses RLS automatically; authenticated admins verified via admin_profiles)
+-- Admin policies (service_role bypasses RLS; authenticated admins verified via admin_profiles)
+CREATE POLICY "Admin manage csa_state" ON public.csa_state
+  FOR ALL USING (
+    EXISTS (SELECT 1 FROM public.admin_profiles WHERE user_id = auth.uid())
+  );
+
 CREATE POLICY "Admin manage events" ON public.events
   FOR ALL USING (
     EXISTS (SELECT 1 FROM public.admin_profiles WHERE user_id = auth.uid())
   );
 
-CREATE POLICY "Admin read registrations" ON public.registrations
-  FOR SELECT USING (
+CREATE POLICY "Admin manage registrations" ON public.registrations
+  FOR ALL USING (
     EXISTS (SELECT 1 FROM public.admin_profiles WHERE user_id = auth.uid())
   );
 
-CREATE POLICY "Admin read applications" ON public.recruitment_applications
-  FOR SELECT USING (
+CREATE POLICY "Admin manage contact_messages" ON public.contact_messages
+  FOR ALL USING (
     EXISTS (SELECT 1 FROM public.admin_profiles WHERE user_id = auth.uid())
   );
+
+CREATE POLICY "Admin read own profile" ON public.admin_profiles
+  FOR SELECT USING (user_id = auth.uid());
 
 -- Storage bucket for event posters & gallery uploads
 INSERT INTO storage.buckets (id, name, public)
 VALUES ('csa-media', 'csa-media', true)
 ON CONFLICT (id) DO NOTHING;
+
+CREATE POLICY "Public read csa-media" ON storage.objects
+  FOR SELECT USING (bucket_id = 'csa-media');
+
+CREATE POLICY "Admin upload csa-media" ON storage.objects
+  FOR INSERT WITH CHECK (
+    bucket_id = 'csa-media'
+    AND EXISTS (SELECT 1 FROM public.admin_profiles WHERE user_id = auth.uid())
+  );

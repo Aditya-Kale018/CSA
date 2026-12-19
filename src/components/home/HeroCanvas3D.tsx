@@ -81,7 +81,11 @@ export function HeroCanvas3D({
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
-    if (reducedMotion) {
+    const lowHardware =
+      typeof navigator.hardwareConcurrency === "number" &&
+      navigator.hardwareConcurrency <= 2 &&
+      window.innerWidth < 768;
+    if (reducedMotion || lowHardware) {
       queueMicrotask(() => {
         setFallback(true);
         onReady?.();
@@ -106,7 +110,8 @@ export function HeroCanvas3D({
 
     const width = container.clientWidth || 460;
     const height = container.clientHeight || 460;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const maxDpr = window.innerWidth < 768 ? 1.5 : 2;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
     renderer.setSize(width, height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;

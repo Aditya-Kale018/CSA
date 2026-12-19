@@ -3,7 +3,11 @@ import { canAccessSection, getAdminSession } from "@/lib/auth";
 import { readDatabase } from "@/lib/store";
 
 function csvCell(value: unknown): string {
-  const raw = String(value ?? "");
+  let raw = String(value ?? "");
+  // Prevent CSV spreadsheet formula injection
+  if (/^[=+\-@\t\r]/.test(raw)) {
+    raw = `'${raw}`;
+  }
   if (/[",\n\r]/.test(raw)) {
     return `"${raw.replace(/"/g, '""')}"`;
   }

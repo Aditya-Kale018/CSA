@@ -3,38 +3,50 @@ import { cookies } from "next/headers";
 import type { AdminRole, AdminSession } from "./types";
 
 const SESSION_COOKIE = "csa_admin_session";
+const EPHEMERAL_FALLBACK_SECRET = crypto.randomBytes(32).toString("hex");
+const IS_DEPLOYED_PROD = process.env.VERCEL_ENV === "production";
 
-const LOCAL_DEV_ACCOUNTS: Array<{
+function getConfiguredAccounts(): Array<{
   email: string;
-  password: string;
+  password?: string;
   name: string;
   role: AdminRole;
-}> = [
-  {
-    email: process.env.CSA_ADMIN_EMAIL || "admin@csa.vit.edu",
-    password: process.env.CSA_ADMIN_PASSWORD || "CSA-VitPune-2026!",
-    name: "CSA Super Admin",
-    role: "super_admin",
-  },
-  {
-    email: "events@csa.vit.edu",
-    password: process.env.CSA_EVENTS_PASSWORD || "CSA-Events-2026!",
-    name: "Events Coordinator",
-    role: "event_manager",
-  },
-  {
-    email: "content@csa.vit.edu",
-    password: process.env.CSA_CONTENT_PASSWORD || "CSA-Content-2026!",
-    name: "Content Editor",
-    role: "content_editor",
-  },
-];
+}> {
+  return [
+    {
+      email: process.env.CSA_ADMIN_EMAIL || "admin@csa.vit.edu",
+      password:
+        process.env.CSA_ADMIN_PASSWORD ||
+        (IS_DEPLOYED_PROD ? undefined : "CSA-VitPune-2026!"),
+      name: "CSA Super Admin",
+      role: "super_admin",
+    },
+    {
+      email: process.env.CSA_EVENTS_EMAIL || "events@csa.vit.edu",
+      password:
+        process.env.CSA_EVENTS_PASSWORD ||
+        (IS_DEPLOYED_PROD ? undefined : "CSA-Events-2026!"),
+      name: "Events Coordinator",
+      role: "event_manager",
+    },
+    {
+      email: process.env.CSA_CONTENT_EMAIL || "content@csa.vit.edu",
+      password:
+        process.env.CSA_CONTENT_PASSWORD ||
+        (IS_DEPLOYED_PROD ? undefined : "CSA-Content-2026!"),
+      name: "Content Editor",
+      role: "content_editor",
+    },
+  ];
+}
 
 function getSessionSecret(): string {
   return (
     process.env.CSA_SESSION_SECRET ||
     process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    "csa-vit-pune-local-dev-secret-change-in-production"
+    (IS_DEPLOYED_PROD
+      ? EPHEMERAL_FALLBACK_SECRET
+      : "csa-vit-pune-local-dev-secret-change-in-production")
   );
 }
 
@@ -89,8 +101,12 @@ export function authenticateLocalAdmin(
   password: string
 ): AdminSession | null {
   const normalized = email.trim().toLowerCase();
-  const match = LOCAL_DEV_ACCOUNTS.find(
-    (acc) => acc.email.toLowerCase() === normalized && acc.password === password
+  const match = getConfiguredAccounts().find(
+    (acc) =>
+      acc.password &&
+      acc.email.toLowerCase() === normalized &&
+      acc.password.length === password.length &&
+      crypto.timingSafeEqual(Buffer.from(acc.password), Buffer.from(password))
   );
   if (!match) return null;
   return {
@@ -114,7 +130,7 @@ export async function setAdminSessionCookie(session: AdminSession) {
   cookieStore.set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: process.env.VERCEL === "1" || IS_DEPLOYED_PROD,
     path: "/",
     maxAge: 60 * 60 * 12,
   });

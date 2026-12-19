@@ -16,6 +16,42 @@ type CollectionSection =
   | "achievements"
   | "messages";
 
+const URL_FIELDS = new Set([
+  "posterUrl",
+  "imageUrl",
+  "url",
+  "githubUrl",
+  "liveUrl",
+  "linkedin",
+  "github",
+  "instagram",
+  "avatarUrl",
+  "instagramUrl",
+  "linkedinUrl",
+  "youtubeUrl",
+]);
+
+function isSafeUrl(value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed) return true;
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) return true;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+function validateRecordUrls(obj: Record<string, unknown>): string | null {
+  for (const [key, val] of Object.entries(obj)) {
+    if (URL_FIELDS.has(key) && typeof val === "string" && !isSafeUrl(val)) {
+      return `Invalid URL in field "${key}". Only http(s) or relative "/" paths are allowed.`;
+    }
+  }
+  return null;
+}
+
 export async function POST(request: Request) {
   const session = await getAdminSession();
   if (!session) {
@@ -46,6 +82,13 @@ export async function POST(request: Request) {
         },
         { status: 403 }
       );
+    }
+
+    if (body.item) {
+      const urlErr = validateRecordUrls(body.item);
+      if (urlErr) {
+        return NextResponse.json({ error: urlErr }, { status: 400 });
+      }
     }
 
     const { db, storageMode } = await writeDatabase((current) => {

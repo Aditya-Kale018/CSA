@@ -87,7 +87,7 @@ export function ProjectsClient({ projects }: { projects: ProjectItem[] }) {
                 {proj.contributors.join(", ")}
               </span>
               <div className="flex items-center gap-4">
-                {proj.githubUrl && (
+                {proj.githubUrl ? (
                   <a
                     href={proj.githubUrl}
                     target="_blank"
@@ -97,6 +97,10 @@ export function ProjectsClient({ projects }: { projects: ProjectItem[] }) {
                     <GitHubIcon className="w-3.5 h-3.5" />
                     GitHub
                   </a>
+                ) : (
+                  <span className="font-tech text-[10px] uppercase tracking-wider text-[#92949A]">
+                    Campus Build
+                  </span>
                 )}
                 {proj.liveUrl && (
                   <a
