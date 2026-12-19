@@ -1,4 +1,5 @@
 import { promises as fs } from "fs";
+import os from "os";
 import path from "path";
 import type { CsaDatabase } from "./types";
 import { SEED_DATABASE } from "./seed-data";
@@ -7,7 +8,9 @@ import {
   hasSupabaseServiceConfig,
 } from "./supabase/server";
 
-const DATA_DIR = path.join(process.cwd(), ".data");
+const DATA_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), "csa-vit-pune-data")
+  : path.join(process.cwd(), ".data");
 const DATA_FILE = path.join(DATA_DIR, "csa-db.json");
 
 export type StorageMode = "supabase" | "local-json";
@@ -17,8 +20,8 @@ export function getStorageMode(): StorageMode {
 }
 
 async function ensureLocalFile(): Promise<CsaDatabase> {
-  await fs.mkdir(DATA_DIR, { recursive: true });
   try {
+    await fs.mkdir(DATA_DIR, { recursive: true });
     const raw = await fs.readFile(DATA_FILE, "utf8");
     const parsed = JSON.parse(raw) as Partial<CsaDatabase>;
     return {
@@ -30,11 +33,16 @@ async function ensureLocalFile(): Promise<CsaDatabase> {
       },
     };
   } catch {
-    await fs.writeFile(
-      DATA_FILE,
-      JSON.stringify(SEED_DATABASE, null, 2),
-      "utf8"
-    );
+    try {
+      await fs.mkdir(DATA_DIR, { recursive: true });
+      await fs.writeFile(
+        DATA_FILE,
+        JSON.stringify(SEED_DATABASE, null, 2),
+        "utf8"
+      );
+    } catch {
+      // Read-only fallback returns seeded data cleanly
+    }
     return structuredClone(SEED_DATABASE);
   }
 }
@@ -73,8 +81,7 @@ export async function readDatabase(): Promise<{
         };
       }
     } catch {
-      // Fall through only if Supabase table hasn't been initialized yet;
-      // local JSON fallback keeps operations functional and reports storageMode honestly.
+      // Fall through only if Supabase table hasn't been initialized yet
     }
   }
 
