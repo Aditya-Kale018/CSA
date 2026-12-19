@@ -1,10 +1,12 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { getAdminSession } from "@/lib/auth";
 import { readDatabase } from "@/lib/store";
 import { AdminDashboardClient } from "@/components/admin/AdminDashboardClient";
 
 async function AdminGate() {
+  await connection();
   const session = await getAdminSession();
   if (!session) {
     redirect("/admin/login");
