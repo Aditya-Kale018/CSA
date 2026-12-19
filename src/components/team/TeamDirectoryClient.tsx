@@ -77,7 +77,7 @@ export function TeamDirectoryClient({ team }: { team: TeamMember[] }) {
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-8">
           <p className="font-tech text-[11px] uppercase tracking-[0.2em] text-[#F15A24]">
-            Core Committee 2025–26
+            Core Committee 2026–27
           </p>
           <div className="flex flex-wrap gap-2">
             {VERTICALS.filter(

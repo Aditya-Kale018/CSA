@@ -105,7 +105,7 @@ export function HomeExperience({ data }: { data: CsaDatabase }) {
                     href="/team"
                     className="rounded-full border border-black/25 hover:border-[#090909] text-[#090909] px-6 py-3 text-xs font-semibold transition-colors"
                   >
-                    <span>Meet Core Team 2025–26</span>
+                    <span>Meet Core Team 2026–27</span>
                   </MagneticLink>
                 </div>
               </Reveal>
@@ -163,7 +163,7 @@ export function HomeExperience({ data }: { data: CsaDatabase }) {
                         Core Tenure
                       </dt>
                       <dd className="font-semibold text-[#c94112] text-right">
-                        2025–26 Committee
+                        2026–27 Committee
                       </dd>
                     </div>
                   </dl>
@@ -602,7 +602,7 @@ export function HomeExperience({ data }: { data: CsaDatabase }) {
               <h2 className="font-display text-3xl sm:text-5xl font-bold mt-2 text-[#090909]">
                 Faculty &amp; Core Committee{" "}
                 <span className="font-editorial italic font-normal text-[#F15A24]">
-                  2025–26.
+                  2026–27.
                 </span>
               </h2>
             </div>
@@ -689,7 +689,7 @@ export function HomeExperience({ data }: { data: CsaDatabase }) {
                         </span>
                       ) : (
                         <span className="font-tech text-[10px] uppercase text-[#c94112] font-semibold">
-                          25–26
+                          26–27
                         </span>
                       )}
                     </div>

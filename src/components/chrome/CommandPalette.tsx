@@ -62,7 +62,7 @@ const STATIC_ITEMS: PaletteItem[] = [
   {
     id: "team",
     label: "Team & Leadership Roster",
-    hint: "Faculty, Core 2025–26, Verticals",
+    hint: "Faculty, Core 2026–27, Verticals",
     group: "Pages",
     href: "/team",
     icon: <Users className="w-4 h-4 text-[#F15A24]" />,

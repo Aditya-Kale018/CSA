@@ -6,7 +6,7 @@ import { getCachedDatabase } from "@/lib/store";
 export const metadata: Metadata = {
   title: "Team",
   description:
-    "Faculty leadership and Core Committee 2025–26 of the Computer Student Association at VIT Pune.",
+    "Faculty leadership and Core Committee 2026–27 of the Computer Student Association at VIT Pune.",
 };
 
 export default async function TeamPage() {
@@ -18,7 +18,7 @@ export default async function TeamPage() {
         eyebrow="Leadership & Committee"
         title="The people steering"
         accentWord="CSA VIT Pune."
-        description="Faculty advisors and Core Committee 2025–26 officers steering CSA VIT Pune."
+        description="Faculty advisors and Core Committee 2026–27 officers steering CSA VIT Pune."
         breadcrumbs={[{ label: "Team" }]}
       />
       <section className="py-12 sm:py-16 bg-[#090909]">
