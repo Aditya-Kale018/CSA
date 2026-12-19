@@ -300,6 +300,17 @@ export const SEED_DATABASE: CsaDatabase = {
       isPlaceholder: false,
     },
     {
+      id: "tm-mayur-sable",
+      slug: "mayur-sable",
+      name: "Mayur Sable",
+      role: "Mentor",
+      vertical: "leadership",
+      designation: "Mentor · Core Team 2025–26",
+      yearBranch: "Computer Engineering · VIT Pune",
+      bio: "Mentoring CSA student initiatives, technical execution, and peer collaboration across the 2025–26 Core Committee.",
+      isPlaceholder: false,
+    },
+    {
       id: "tm-yash-sondge",
       slug: "yash-sondge",
       name: "Yash Sondge",

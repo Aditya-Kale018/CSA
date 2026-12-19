@@ -638,35 +638,74 @@ export function HomeExperience({ data }: { data: CsaDatabase }) {
             ))}
           </div>
 
-          {/* Core Committee 3x2 Grid (Zero Orphans) */}
+          {/* Core Committee Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {studentLeaders.map((member, idx) => (
-              <Reveal key={member.id} delay={idx * 0.04}>
-                <div className="border-t border-black/15 pt-5 space-y-3">
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-[#090909] text-[#F15A24] font-display font-bold text-xs flex items-center justify-center shrink-0">
-                        {getInitials(member.name)}
+            {studentLeaders.map((member, idx) => {
+              const isPresident = member.role.toLowerCase() === "president";
+              return (
+                <Reveal key={member.id} delay={idx * 0.04}>
+                  <div
+                    className={
+                      isPresident
+                        ? "rounded-2xl bg-[#090909] text-[#F4F1EC] p-5 border-2 border-[#F15A24] shadow-[0_14px_38px_rgba(241,90,36,0.22)] space-y-3 h-full"
+                        : "border-t border-black/15 pt-5 space-y-3"
+                    }
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <div
+                          className={
+                            isPresident
+                              ? "w-10 h-10 rounded-full bg-[#F15A24] text-[#090909] font-display font-bold text-xs flex items-center justify-center shrink-0"
+                              : "w-10 h-10 rounded-full bg-[#090909] text-[#F15A24] font-display font-bold text-xs flex items-center justify-center shrink-0"
+                          }
+                        >
+                          {getInitials(member.name)}
+                        </div>
+                        <div>
+                          <h3
+                            className={
+                              isPresident
+                                ? "font-display text-base font-bold text-[#F4F1EC]"
+                                : "font-display text-base font-bold text-[#090909]"
+                            }
+                          >
+                            {member.name}
+                          </h3>
+                          <p
+                            className={
+                              isPresident
+                                ? "text-xs text-[#F15A24] font-semibold"
+                                : "text-xs text-[#090909]/65"
+                            }
+                          >
+                            {member.role}
+                          </p>
+                        </div>
                       </div>
-                      <div>
-                        <h3 className="font-display text-base font-bold text-[#090909]">
-                          {member.name}
-                        </h3>
-                        <p className="text-xs text-[#090909]/65">
-                          {member.role}
-                        </p>
-                      </div>
+                      {isPresident ? (
+                        <span className="font-tech text-[10px] uppercase px-2.5 py-0.5 rounded-full bg-[#F15A24] text-[#090909] font-bold">
+                          ★ Lead
+                        </span>
+                      ) : (
+                        <span className="font-tech text-[10px] uppercase text-[#c94112] font-semibold">
+                          25–26
+                        </span>
+                      )}
                     </div>
-                    <span className="font-tech text-[10px] uppercase text-[#c94112] font-semibold">
-                      25–26
-                    </span>
+                    <p
+                      className={
+                        isPresident
+                          ? "text-xs sm:text-sm text-[#A8AAB2] leading-relaxed"
+                          : "text-xs sm:text-sm text-[#090909]/75 leading-relaxed"
+                      }
+                    >
+                      {member.bio}
+                    </p>
                   </div>
-                  <p className="text-xs sm:text-sm text-[#090909]/75 leading-relaxed">
-                    {member.bio}
-                  </p>
-                </div>
-              </Reveal>
-            ))}
+                </Reveal>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -747,19 +786,38 @@ export function HomeExperience({ data }: { data: CsaDatabase }) {
             <div className="animate-marquee-reverse gap-3">
               {[...Array(2)].map((_, loopIdx) => (
                 <div key={loopIdx} className="flex items-center gap-3 pr-3">
-                  {data.team.map((tm) => (
-                    <span
-                      key={`${loopIdx}-${tm.id}`}
-                      className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#090909] px-4 py-1.5 text-xs text-[#92949A]"
-                    >
-                      <span className="text-[#F4F1EC] font-medium">
-                        {tm.name}
+                  {data.team.map((tm) => {
+                    const isPresident = tm.role.toLowerCase() === "president";
+                    return (
+                      <span
+                        key={`${loopIdx}-${tm.id}`}
+                        className={
+                          isPresident
+                            ? "inline-flex items-center gap-2 rounded-full border border-[#F15A24] bg-[#F15A24] px-4 py-1.5 text-xs text-[#090909] font-bold shadow-[0_0_18px_rgba(241,90,36,0.35)]"
+                            : "inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#090909] px-4 py-1.5 text-xs text-[#92949A]"
+                        }
+                      >
+                        <span
+                          className={
+                            isPresident
+                              ? "text-[#090909] font-bold"
+                              : "text-[#F4F1EC] font-medium"
+                          }
+                        >
+                          {tm.name}
+                        </span>
+                        <span
+                          className={
+                            isPresident
+                              ? "text-[#090909]/85 font-tech text-[10px] uppercase"
+                              : "text-[#F15A24] font-tech text-[10px]"
+                          }
+                        >
+                          {isPresident ? "★ President" : tm.role}
+                        </span>
                       </span>
-                      <span className="text-[#F15A24] font-tech text-[10px]">
-                        {tm.role}
-                      </span>
-                    </span>
-                  ))}
+                    );
+                  })}
                 </div>
               ))}
             </div>

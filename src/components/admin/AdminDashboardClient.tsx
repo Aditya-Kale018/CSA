@@ -552,43 +552,51 @@ export function AdminDashboardClient({
               </button>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {data.team.map((tm) => (
-                <div
-                  key={tm.id}
-                  className="rounded-2xl bg-[#17191D] border border-white/10 p-5 flex items-start justify-between gap-4"
-                >
-                  <div>
-                    <p className="font-tech text-[10px] uppercase text-[#F15A24]">
-                      {tm.vertical} · {tm.role}
-                    </p>
-                    <h3 className="font-display font-bold text-base mt-0.5">
-                      {tm.name}
-                    </h3>
-                    <p className="text-xs text-[#92949A]">{tm.designation}</p>
+              {data.team.map((tm) => {
+                const isPresident = tm.role.toLowerCase() === "president";
+                return (
+                  <div
+                    key={tm.id}
+                    className={cn(
+                      "rounded-2xl p-5 flex items-start justify-between gap-4 border",
+                      isPresident
+                        ? "bg-[#23140E] border-[#F15A24]"
+                        : "bg-[#17191D] border-white/10"
+                    )}
+                  >
+                    <div>
+                      <p className="font-tech text-[10px] uppercase text-[#F15A24]">
+                        {tm.vertical} · {isPresident ? "★ President" : tm.role}
+                      </p>
+                      <h3 className="font-display font-bold text-base mt-0.5">
+                        {tm.name}
+                      </h3>
+                      <p className="text-xs text-[#92949A]">{tm.designation}</p>
+                    </div>
+                    <div className="flex gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setTeamModal(tm)}
+                        className="p-2 rounded-lg border border-white/10 text-xs"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          mutate(
+                            { section: "team", action: "delete", id: tm.id },
+                            "Member removed"
+                          )
+                        }
+                        className="p-2 rounded-lg border border-red-500/30 text-red-300 text-xs"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
-                  <div className="flex gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setTeamModal(tm)}
-                      className="p-2 rounded-lg border border-white/10 text-xs"
-                    >
-                      <Edit3 className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        mutate(
-                          { section: "team", action: "delete", id: tm.id },
-                          "Member removed"
-                        )
-                      }
-                      className="p-2 rounded-lg border border-red-500/30 text-red-300 text-xs"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}

@@ -109,97 +109,119 @@ export function TeamDirectoryClient({ team }: { team: TeamMember[] }) {
           </div>
         </div>
 
-        {/* Balanced 3x2 Core Committee Grid */}
+        {/* Core Committee Grid */}
         {vertical !== "faculty" && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filtered.map((member) => (
-              <div
-                key={member.id}
-                className="rounded-3xl bg-[#14161A] border border-white/10 hover:border-[#F15A24]/55 p-6 flex flex-col justify-between transition-all"
-              >
-                <div className="space-y-4">
-                  <div className="flex items-start justify-between gap-3">
-                    {member.avatarUrl ? (
-                      <img
-                        src={member.avatarUrl}
-                        alt={member.name}
-                        className="w-12 h-12 rounded-2xl object-cover border border-white/15"
-                      />
-                    ) : (
-                      <div className="w-12 h-12 rounded-2xl bg-[#090909] border border-white/15 flex items-center justify-center font-display font-bold text-base text-[#F15A24]">
-                        {getInitials(member.name)}
-                      </div>
-                    )}
+            {filtered.map((member) => {
+              const isPresident = member.role.toLowerCase() === "president";
+              return (
+                <div
+                  key={member.id}
+                  className={cn(
+                    "rounded-3xl p-6 flex flex-col justify-between transition-all border",
+                    isPresident
+                      ? "bg-gradient-to-br from-[#28150E] via-[#17191D] to-[#14161A] border-[#F15A24] shadow-[0_0_40px_rgba(241,90,36,0.2)]"
+                      : "bg-[#14161A] border-white/10 hover:border-[#F15A24]/55"
+                  )}
+                >
+                  <div className="space-y-4">
+                    <div className="flex items-start justify-between gap-3">
+                      {member.avatarUrl ? (
+                        <img
+                          src={member.avatarUrl}
+                          alt={member.name}
+                          className="w-12 h-12 rounded-2xl object-cover border border-white/15"
+                        />
+                      ) : (
+                        <div
+                          className={cn(
+                            "w-12 h-12 rounded-2xl flex items-center justify-center font-display font-bold text-base",
+                            isPresident
+                              ? "bg-[#F15A24] text-[#090909] shadow-lg"
+                              : "bg-[#090909] border border-white/15 text-[#F15A24]"
+                          )}
+                        >
+                          {getInitials(member.name)}
+                        </div>
+                      )}
 
-                    <span className="font-tech text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#F15A24]/15 text-[#F15A24] border border-[#F15A24]/35">
-                      {member.role}
-                    </span>
-                  </div>
+                      <span
+                        className={cn(
+                          "font-tech text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full border",
+                          isPresident
+                            ? "bg-[#F15A24] text-[#090909] border-[#F15A24] font-bold"
+                            : "bg-[#F15A24]/15 text-[#F15A24] border-[#F15A24]/35"
+                        )}
+                      >
+                        {isPresident ? "★ President" : member.role}
+                      </span>
+                    </div>
 
-                  <div>
-                    <h3 className="font-display text-xl font-bold text-[#F4F1EC]">
-                      {member.name}
-                    </h3>
-                    <p className="text-xs text-[#F15A24] font-medium mt-0.5">
-                      {member.designation}
+                    <div>
+                      <h3 className="font-display text-xl font-bold text-[#F4F1EC]">
+                        {member.name}
+                      </h3>
+                      <p className="text-xs text-[#F15A24] font-medium mt-0.5">
+                        {member.designation}
+                      </p>
+                      <p className="text-[11px] font-tech text-[#92949A] mt-1">
+                        {member.yearBranch}
+                      </p>
+                    </div>
+
+                    <p className="text-sm text-[#92949A] leading-relaxed">
+                      {member.bio}
                     </p>
-                    <p className="text-[11px] font-tech text-[#92949A] mt-1">
-                      {member.yearBranch}
-                    </p>
                   </div>
 
-                  <p className="text-sm text-[#92949A] leading-relaxed">
-                    {member.bio}
-                  </p>
-                </div>
+                  <div className="mt-6 pt-4 border-t border-white/10 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2">
+                      {member.linkedin && (
+                        <a
+                          href={member.linkedin}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`${member.name} LinkedIn`}
+                          className="p-2 rounded-lg bg-[#090909] border border-white/10 text-[#92949A] hover:text-[#F15A24]"
+                        >
+                          <LinkedInIcon className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                      {member.github && (
+                        <a
+                          href={member.github}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`${member.name} GitHub`}
+                          className="p-2 rounded-lg bg-[#090909] border border-white/10 text-[#92949A] hover:text-[#F15A24]"
+                        >
+                          <GitHubIcon className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                      {member.instagram && (
+                        <a
+                          href={member.instagram}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`${member.name} Instagram`}
+                          className="p-2 rounded-lg bg-[#090909] border border-white/10 text-[#92949A] hover:text-[#F15A24]"
+                        >
+                          <InstagramIcon className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                    </div>
 
-                <div className="mt-6 pt-4 border-t border-white/10 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2">
-                    {member.linkedin && (
-                      <a
-                        href={member.linkedin}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`${member.name} LinkedIn`}
-                        className="p-2 rounded-lg bg-[#090909] border border-white/10 text-[#92949A] hover:text-[#F15A24]"
-                      >
-                        <LinkedInIcon className="w-3.5 h-3.5" />
-                      </a>
-                    )}
-                    {member.github && (
-                      <a
-                        href={member.github}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`${member.name} GitHub`}
-                        className="p-2 rounded-lg bg-[#090909] border border-white/10 text-[#92949A] hover:text-[#F15A24]"
-                      >
-                        <GitHubIcon className="w-3.5 h-3.5" />
-                      </a>
-                    )}
-                    {member.instagram && (
-                      <a
-                        href={member.instagram}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`${member.name} Instagram`}
-                        className="p-2 rounded-lg bg-[#090909] border border-white/10 text-[#92949A] hover:text-[#F15A24]"
-                      >
-                        <InstagramIcon className="w-3.5 h-3.5" />
-                      </a>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => setSelected(member)}
+                      className="text-xs font-semibold text-[#F4F1EC] hover:text-[#F15A24] inline-flex items-center gap-1"
+                    >
+                      Profile <ExternalLink className="w-3 h-3" />
+                    </button>
                   </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setSelected(member)}
-                    className="text-xs font-semibold text-[#F4F1EC] hover:text-[#F15A24] inline-flex items-center gap-1"
-                  >
-                    Profile <ExternalLink className="w-3 h-3" />
-                  </button>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
