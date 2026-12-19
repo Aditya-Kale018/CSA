@@ -14,7 +14,8 @@ export function ScrollProgress() {
       const max = doc.scrollHeight - window.innerHeight;
       const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
       setProgress(ratio);
-      setShowTop(window.scrollY > 420);
+      const nearBottom = window.scrollY + window.innerHeight >= doc.scrollHeight - 280;
+      setShowTop(window.scrollY > 560 && !nearBottom);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -42,13 +43,13 @@ export function ScrollProgress() {
         onClick={scrollToTop}
         aria-label="Back to top"
         className={cn(
-          "fixed bottom-6 left-6 z-50 glass-panel rounded-full px-3.5 py-2.5 text-xs font-tech uppercase tracking-wider text-[#F4F1EC] border border-white/15 hover:border-[#F15A24]/60 hover:text-[#F15A24] transition-all duration-300 flex items-center gap-2 shadow-xl",
+          "fixed bottom-6 right-6 z-40 rounded-full bg-[#090909]/92 backdrop-blur-md px-3.5 py-2 text-xs font-tech uppercase tracking-wider text-[#F4F1EC] border border-[#F15A24]/45 hover:bg-[#F15A24] hover:text-[#090909] transition-all duration-300 flex items-center gap-1.5 shadow-xl",
           showTop
             ? "opacity-100 translate-y-0"
             : "opacity-0 translate-y-4 pointer-events-none"
         )}
       >
-        <ArrowUp className="w-3.5 h-3.5 text-[#F15A24]" />
+        <ArrowUp className="w-3.5 h-3.5" />
         <span className="hidden sm:inline">Top</span>
       </button>
     </>

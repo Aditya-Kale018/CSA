@@ -2,8 +2,8 @@
 
 import React, { useMemo, useState } from "react";
 import { ExternalLink, Layers } from "lucide-react";
-import { GitHubIcon } from "@/components/ui/SocialIcons";
 import type { ProjectItem } from "@/lib/types";
+import { GitHubIcon } from "@/components/ui/SocialIcons";
 import { cn } from "@/lib/utils";
 
 export function ProjectsClient({ projects }: { projects: ProjectItem[] }) {
@@ -30,7 +30,7 @@ export function ProjectsClient({ projects }: { projects: ProjectItem[] }) {
               "px-4 py-2 rounded-full text-xs font-medium border transition-colors",
               domain === d
                 ? "bg-[#F15A24] text-[#090909] border-[#F15A24] font-semibold"
-                : "bg-[#17191D] text-[#92949A] border-white/10 hover:text-[#F4F1EC]"
+                : "bg-[#14161A] text-[#92949A] border-white/10 hover:text-[#F4F1EC]"
             )}
           >
             {d}
@@ -42,7 +42,7 @@ export function ProjectsClient({ projects }: { projects: ProjectItem[] }) {
         {filtered.map((proj) => (
           <article
             key={proj.id}
-            className="hud-corners rounded-3xl bg-[#17191D] border border-white/10 p-7 flex flex-col justify-between space-y-6"
+            className="hud-corners rounded-3xl bg-[#14161A] border border-white/10 p-7 flex flex-col justify-between space-y-6"
           >
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-2">
@@ -50,21 +50,18 @@ export function ProjectsClient({ projects }: { projects: ProjectItem[] }) {
                   <Layers className="w-3.5 h-3.5" />
                   {proj.domain}
                 </span>
-                {proj.isPlaceholder && (
-                  <span className="font-tech text-[10px] px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/25">
-                    Editable Template
-                  </span>
-                )}
               </div>
 
               <div>
                 <h2 className="font-display text-2xl font-bold text-[#F4F1EC]">
                   {proj.title}
                 </h2>
-                <p className="text-sm text-[#F4F1EC]/80 mt-2">{proj.summary}</p>
+                <p className="text-sm text-[#A8AAB2] mt-2 leading-relaxed">
+                  {proj.summary}
+                </p>
               </div>
 
-              <div className="rounded-2xl bg-[#090909] border border-white/10 p-4 space-y-1">
+              <div className="border-l-2 border-[#F15A24]/50 pl-4 space-y-1">
                 <p className="font-tech text-[10px] uppercase tracking-wider text-[#92949A]">
                   Problem Statement
                 </p>
@@ -87,9 +84,9 @@ export function ProjectsClient({ projects }: { projects: ProjectItem[] }) {
 
             <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
               <span className="text-xs text-[#92949A]">
-                By {proj.contributors.join(", ")}
+                {proj.contributors.join(", ")}
               </span>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-4">
                 {proj.githubUrl && (
                   <a
                     href={proj.githubUrl}

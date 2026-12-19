@@ -1,6 +1,7 @@
 import { promises as fs } from "fs";
 import os from "os";
 import path from "path";
+import { cacheLife, cacheTag, revalidateTag } from "next/cache";
 import type { CsaDatabase } from "./types";
 import { SEED_DATABASE } from "./seed-data";
 import {
@@ -89,6 +90,20 @@ export async function readDatabase(): Promise<{
   return { db, storageMode: "local-json" };
 }
 
+/**
+ * Cached public read for instant SSR/prerender shells (eliminates skeleton flash on initial paint).
+ * Revalidated immediately whenever writeDatabase executes.
+ */
+export async function getCachedDatabase(): Promise<{
+  db: CsaDatabase;
+  storageMode: StorageMode;
+}> {
+  "use cache";
+  cacheTag("csa-db");
+  cacheLife("minutes");
+  return readDatabase();
+}
+
 export async function writeDatabase(
   updater: (current: CsaDatabase) => CsaDatabase
 ): Promise<{ db: CsaDatabase; storageMode: StorageMode }> {
@@ -110,10 +125,12 @@ export async function writeDatabase(
     if (error) {
       throw new Error(`Supabase write failed: ${error.message}`);
     }
+    revalidateTag("csa-db", "max");
     return { db: next, storageMode: "supabase" };
   }
 
   await fs.mkdir(DATA_DIR, { recursive: true });
   await fs.writeFile(DATA_FILE, JSON.stringify(next, null, 2), "utf8");
+  revalidateTag("csa-db", "max");
   return { db: next, storageMode: "local-json" };
 }

@@ -19,10 +19,10 @@ export const metadata: Metadata = {
 
 const DOMAIN_TRACKS = [
   {
-    code: "DOMAIN // 01",
+    code: "01",
     title: "Development",
     subtitle: "Web, Mobile, Cloud & Distributed Systems",
-    icon: <Code2 className="w-6 h-6 text-[#F15A24]" />,
+    icon: <Code2 className="w-5 h-5 text-[#F15A24]" />,
     overview:
       "Designing and shipping full-stack software products with clean architecture, strong type safety, and production reliability.",
     focusAreas: [
@@ -34,10 +34,10 @@ const DOMAIN_TRACKS = [
     relatedProgram: "CSA Build Sprint & Dev Workshops",
   },
   {
-    code: "DOMAIN // 02",
+    code: "02",
     title: "AI and Machine Learning",
     subtitle: "Applied ML, Retrieval Systems & Model Evaluation",
-    icon: <Cpu className="w-6 h-6 text-[#F15A24]" />,
+    icon: <Cpu className="w-5 h-5 text-[#F15A24]" />,
     overview:
       "Exploring practical machine learning pipelines, LLM application engineering, computer vision, and rigorous evaluation beyond notebooks.",
     focusAreas: [
@@ -49,10 +49,10 @@ const DOMAIN_TRACKS = [
     relatedProgram: "Applied Systems & AI Lab",
   },
   {
-    code: "DOMAIN // 03",
+    code: "03",
     title: "Cybersecurity",
     subtitle: "Defensive Engineering, AppSec & Red Teaming",
-    icon: <Shield className="w-6 h-6 text-[#F15A24]" />,
+    icon: <Shield className="w-5 h-5 text-[#F15A24]" />,
     overview:
       "Building practical security intuition across web application defense, cloud/IoT hardening, and ethical hacking methodologies.",
     focusAreas: [
@@ -64,10 +64,10 @@ const DOMAIN_TRACKS = [
     relatedProgram: "Cyber Shield Speaker Series",
   },
   {
-    code: "DOMAIN // 04",
+    code: "04",
     title: "Competitive Programming",
     subtitle: "Algorithms, Complexity & Precision Coding",
-    icon: <Trophy className="w-6 h-6 text-[#F15A24]" />,
+    icon: <Trophy className="w-5 h-5 text-[#F15A24]" />,
     overview:
       "Sharpening problem-solving velocity, mathematical reasoning, and bug-free implementation under timed contest constraints.",
     focusAreas: [
@@ -79,10 +79,10 @@ const DOMAIN_TRACKS = [
     relatedProgram: "CodeVerse'26 (Competitive & Blind Coding)",
   },
   {
-    code: "DOMAIN // 05",
+    code: "05",
     title: "Emerging Technologies",
     subtitle: "Spatial Web, Edge Systems & Next-Gen Tooling",
-    icon: <Layers className="w-6 h-6 text-[#F15A24]" />,
+    icon: <Layers className="w-5 h-5 text-[#F15A24]" />,
     overview:
       "Investigating frontier hardware-software intersections including real-time 3D graphics, IoT telemetry, and decentralized verification.",
     focusAreas: [
@@ -106,7 +106,6 @@ export default function DomainsPage() {
         breadcrumbs={[{ label: "Domains" }]}
       />
 
-      {/* Clarification Banner */}
       <section className="bg-[#111317] border-b border-white/10">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 py-4 flex items-start sm:items-center gap-3 text-xs sm:text-sm text-[#92949A]">
           <Info className="w-4 h-4 text-[#F15A24] shrink-0 mt-0.5 sm:mt-0" />
@@ -119,20 +118,20 @@ export default function DomainsPage() {
         </div>
       </section>
 
-      <section className="py-16 sm:py-24 bg-[#090909]">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-6">
+      <section className="py-12 sm:py-20 bg-[#090909]">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 divide-y divide-white/12 border-y border-white/12">
           {DOMAIN_TRACKS.map((dom) => (
             <div
               key={dom.code}
-              className="hud-corners rounded-3xl bg-[#17191D] border border-white/10 p-7 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
+              className="py-10 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
             >
               <div className="lg:col-span-5 space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="p-3 rounded-2xl bg-[#090909] border border-white/10">
-                    {dom.icon}
-                  </span>
-                  <span className="font-tech text-xs tracking-[0.18em] text-[#92949A]">
+                <div className="flex items-center gap-3">
+                  <span className="font-display text-3xl font-bold text-[#F15A24]">
                     {dom.code}
+                  </span>
+                  <span className="p-2 rounded-xl bg-[#14161A] border border-white/10">
+                    {dom.icon}
                   </span>
                 </div>
                 <div>
@@ -146,7 +145,7 @@ export default function DomainsPage() {
                 <p className="text-sm text-[#92949A] leading-relaxed">
                   {dom.overview}
                 </p>
-                <p className="text-xs text-[#F4F1EC]/75 pt-2">
+                <p className="text-xs text-[#F4F1EC]/75">
                   <span className="text-[#92949A]">Connected Program:</span>{" "}
                   {dom.relatedProgram}
                 </p>
@@ -156,17 +155,18 @@ export default function DomainsPage() {
                 <p className="font-tech text-[11px] uppercase tracking-[0.2em] text-[#92949A]">
                   What students explore
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 border-t border-white/10 pt-4">
                   {dom.focusAreas.map((area) => (
-                    <div
+                    <li
                       key={area}
-                      className="rounded-xl bg-[#090909] border border-white/10 p-4 text-sm text-[#F4F1EC]/90"
+                      className="text-sm text-[#F4F1EC]/90 flex items-start gap-2"
                     >
-                      {area}
-                    </div>
+                      <span className="text-[#F15A24] font-bold">—</span>
+                      <span>{area}</span>
+                    </li>
                   ))}
-                </div>
-                <div className="flex flex-wrap gap-3 pt-2">
+                </ul>
+                <div className="flex flex-wrap gap-4 pt-2">
                   <Link
                     href="/projects"
                     className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F15A24] hover:underline"

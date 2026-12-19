@@ -8,7 +8,7 @@ export function Reveal({
   children,
   className,
   delay = 0,
-  y = 18,
+  y = 14,
 }: {
   children: React.ReactNode;
   className?: string;
@@ -19,7 +19,7 @@ export function Reveal({
     <motion.div
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.05 }}
+      viewport={{ once: true, amount: "some" }}
       transition={{
         duration: 0.48,
         delay,
@@ -48,12 +48,12 @@ export function KineticLine({
         <motion.span
           key={`${word}-${idx}`}
           className="inline-block"
-          initial={{ y: 14, opacity: 0 }}
+          initial={{ y: 12, opacity: 0 }}
           whileInView={{ y: 0, opacity: 1 }}
-          viewport={{ once: true, amount: 0.05 }}
+          viewport={{ once: true, amount: "some" }}
           transition={{
-            duration: 0.45,
-            delay: delay + idx * 0.04,
+            duration: 0.44,
+            delay: delay + idx * 0.035,
             ease: [0.22, 1, 0.36, 1],
           }}
         >

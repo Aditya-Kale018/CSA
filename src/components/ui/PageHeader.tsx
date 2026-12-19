@@ -20,12 +20,12 @@ export function PageHeader({
   rightSlot,
 }: PageHeaderProps) {
   return (
-    <section className="relative pt-32 pb-14 sm:pt-36 sm:pb-16 bg-[#090909] swiss-grid-bg border-b border-white/10 overflow-hidden">
+    <section className="relative pt-24 pb-10 sm:pt-28 sm:pb-12 bg-[#090909] swiss-grid-bg border-b border-white/10 overflow-hidden">
       <div
         aria-hidden="true"
         className="absolute inset-0 aurora-glow pointer-events-none"
       />
-      <div className="relative max-w-7xl mx-auto px-5 sm:px-8 space-y-6">
+      <div className="relative max-w-7xl mx-auto px-5 sm:px-8 space-y-4">
         {breadcrumbs && breadcrumbs.length > 0 && (
           <nav
             aria-label="Breadcrumb"
@@ -53,11 +53,11 @@ export function PageHeader({
         )}
 
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="space-y-4 max-w-3xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#F15A24]/35 bg-[#F15A24]/10 px-3.5 py-1 font-tech text-[11px] uppercase tracking-[0.2em] text-[#F15A24]">
+          <div className="space-y-3 max-w-3xl">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#F15A24]/35 bg-[#F15A24]/10 px-3 py-1 font-tech text-[10px] uppercase tracking-[0.2em] text-[#F15A24]">
               {eyebrow}
             </span>
-            <h1 className="font-display text-4xl sm:text-6xl font-bold tracking-tight leading-[1.02] text-[#F4F1EC]">
+            <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight leading-[1.04] text-[#F4F1EC]">
               {title}{" "}
               {accentWord && (
                 <span className="font-editorial italic font-normal text-[#F15A24]">
@@ -65,7 +65,7 @@ export function PageHeader({
                 </span>
               )}
             </h1>
-            <p className="text-base sm:text-lg text-[#92949A] leading-relaxed">
+            <p className="text-sm sm:text-base text-[#92949A] leading-relaxed max-w-2xl">
               {description}
             </p>
           </div>

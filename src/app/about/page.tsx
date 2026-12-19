@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { Building2, CheckCircle2, Compass, GraduationCap, Sparkles } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { MagneticLink } from "@/components/ui/MagneticButton";
-import { readDatabase } from "@/lib/store";
+import { getCachedDatabase } from "@/lib/store";
 
 export const metadata: Metadata = {
   title: "About",
@@ -11,30 +10,9 @@ export const metadata: Metadata = {
     "About the Computer Student Association (CSA) at Vishwakarma Institute of Technology, Pune — our history, vision, mission, and community philosophy.",
 };
 
-async function AboutDynamicNotices() {
-  const { db } = await readDatabase();
-  return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-      {db.announcements.slice(0, 3).map((item) => (
-        <div
-          key={item.id}
-          className="rounded-2xl bg-[#17191D] border border-white/10 p-6 space-y-3"
-        >
-          <div className="flex items-center justify-between text-[10px] font-tech uppercase tracking-wider">
-            <span className="text-[#F15A24]">{item.category}</span>
-            <span className="text-[#92949A]">{item.date}</span>
-          </div>
-          <h3 className="font-display text-lg font-bold text-[#F4F1EC]">
-            {item.title}
-          </h3>
-          <p className="text-sm text-[#92949A] leading-relaxed">{item.body}</p>
-        </div>
-      ))}
-    </div>
-  );
-}
+export default async function AboutPage() {
+  const { db } = await getCachedDatabase();
 
-export default function AboutPage() {
   return (
     <div className="flex flex-col">
       <PageHeader
@@ -45,11 +23,11 @@ export default function AboutPage() {
         breadcrumbs={[{ label: "About" }]}
       />
 
-      {/* History & VIT Pune Affiliation (Warm Editorial Band) */}
+      {/* History & VIT Pune Affiliation (Sculpted Warm Editorial Band) */}
       <section className="editorial-light py-16 sm:py-24">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div className="lg:col-span-7 space-y-6">
-            <p className="font-tech text-[11px] uppercase tracking-[0.2em] text-[#F15A24] font-semibold">
+            <p className="font-tech text-[11px] uppercase tracking-[0.2em] text-[#c94112] font-semibold">
               Origin &amp; Context
             </p>
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#090909]">
@@ -66,49 +44,60 @@ export default function AboutPage() {
               years.
             </p>
             <p className="text-base text-[#090909]/80 leading-relaxed">
-              Note on historical archive: Detailed founding-year chronology and
-              past tenure logs are maintained by the CSA Secretariat and can be
-              updated directly in the Admin Dashboard as official records are
-              digitized.
+              Every cohort builds upon institutional momentum — combining
+              peer-to-peer problem solving, open engineering clinics, and
+              meaningful dialogue between students, faculty, and alumni.
             </p>
           </div>
 
-          <div className="lg:col-span-5 space-y-4">
-            <div className="rounded-3xl bg-[#090909] text-[#F4F1EC] p-7 border border-black/15 space-y-5">
-              <div className="flex items-center gap-3">
-                <GraduationCap className="w-5 h-5 text-[#F15A24]" />
-                <span className="font-tech text-xs uppercase tracking-wider text-[#F4F1EC]">
-                  VIT Pune Affiliation
-                </span>
-              </div>
-              <div className="space-y-3 text-sm text-[#92949A]">
-                <p>
-                  <strong className="text-[#F4F1EC]">Institution:</strong>{" "}
-                  Vishwakarma Institute of Technology, Pune (Autonomous)
-                </p>
-                <p>
-                  <strong className="text-[#F4F1EC]">Department:</strong>{" "}
-                  Computer Engineering (HOD: Prof. Dr. Sandip Shinde)
-                </p>
-                <p>
-                  <strong className="text-[#F4F1EC]">Faculty Mentor:</strong>{" "}
-                  Dr. Shailaja Uke
-                </p>
-                <p>
-                  <strong className="text-[#F4F1EC]">Campus:</strong> 666, Upper
-                  Indiranagar, Bibwewadi, Pune 411037
-                </p>
-              </div>
+          <div className="lg:col-span-5 border-t-2 border-[#090909] pt-6 space-y-5">
+            <div className="flex items-center gap-3">
+              <GraduationCap className="w-5 h-5 text-[#F15A24]" />
+              <span className="font-tech text-xs uppercase tracking-wider text-[#090909] font-bold">
+                VIT Pune Affiliation
+              </span>
             </div>
+            <dl className="divide-y divide-black/12 text-sm border-y border-black/12">
+              <div className="py-3 flex justify-between gap-4">
+                <dt className="text-[#090909]/60">Institution</dt>
+                <dd className="font-semibold text-[#090909] text-right">
+                  VIT Pune (Autonomous)
+                </dd>
+              </div>
+              <div className="py-3 flex justify-between gap-4">
+                <dt className="text-[#090909]/60">Department</dt>
+                <dd className="font-semibold text-[#090909] text-right">
+                  Computer Engineering
+                </dd>
+              </div>
+              <div className="py-3 flex justify-between gap-4">
+                <dt className="text-[#090909]/60">HOD</dt>
+                <dd className="font-semibold text-[#090909] text-right">
+                  Prof. Dr. Sandip Shinde
+                </dd>
+              </div>
+              <div className="py-3 flex justify-between gap-4">
+                <dt className="text-[#090909]/60">Faculty Mentor</dt>
+                <dd className="font-semibold text-[#090909] text-right">
+                  Dr. Shailaja Uke
+                </dd>
+              </div>
+              <div className="py-3 flex justify-between gap-4">
+                <dt className="text-[#090909]/60">Campus</dt>
+                <dd className="font-semibold text-[#090909] text-right">
+                  Bibwewadi, Pune 411037
+                </dd>
+              </div>
+            </dl>
           </div>
         </div>
       </section>
 
-      {/* Vision, Mission & Objectives */}
+      {/* Vision, Mission & Philosophy (De-Boxed Swiss Ledger) */}
       <section className="py-16 sm:py-24 bg-[#090909]">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="rounded-3xl bg-[#17191D] border border-white/10 p-7 space-y-4">
-            <Sparkles className="w-6 h-6 text-[#F15A24]" />
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 md:grid-cols-3 gap-10">
+          <div className="border-t-2 border-[#F15A24] pt-6 space-y-4">
+            <Sparkles className="w-5 h-5 text-[#F15A24]" />
             <h3 className="font-display text-2xl font-bold text-[#F4F1EC]">
               Vision
             </h3>
@@ -128,8 +117,8 @@ export default function AboutPage() {
             </ul>
           </div>
 
-          <div className="rounded-3xl bg-[#17191D] border border-white/10 p-7 space-y-4">
-            <Compass className="w-6 h-6 text-[#F15A24]" />
+          <div className="border-t-2 border-white/20 pt-6 space-y-4">
+            <Compass className="w-5 h-5 text-[#F15A24]" />
             <h3 className="font-display text-2xl font-bold text-[#F4F1EC]">
               Mission &amp; Aim
             </h3>
@@ -149,21 +138,20 @@ export default function AboutPage() {
             </ul>
           </div>
 
-          <div className="rounded-3xl bg-[#17191D] border border-white/10 p-7 space-y-4">
-            <Building2 className="w-6 h-6 text-[#F15A24]" />
+          <div className="border-t-2 border-white/20 pt-6 space-y-4">
+            <Building2 className="w-5 h-5 text-[#F15A24]" />
             <h3 className="font-display text-2xl font-bold text-[#F4F1EC]">
               Community Philosophy
             </h3>
             <p className="text-sm text-[#92949A] leading-relaxed">
               We value substance over noise: clean code over hype, open
               mentorship over gatekeeping, and verifiable learning outcomes over
-              vanity participation. Every year&apos;s Core Committee builds
-              institutional memory for the next cohort.
+              vanity participation.
             </p>
             <div className="pt-2">
               <MagneticLink
                 href="/contact"
-                className="rounded-full bg-[#F15A24] text-[#090909] font-semibold text-xs px-4 py-2"
+                className="rounded-full bg-[#F15A24] text-[#090909] font-semibold text-xs px-5 py-2.5"
               >
                 Connect With Us →
               </MagneticLink>
@@ -183,13 +171,25 @@ export default function AboutPage() {
               Latest from CSA Desk
             </h2>
           </div>
-          <Suspense
-            fallback={
-              <div className="h-40 rounded-2xl bg-white/5 animate-pulse" />
-            }
-          >
-            <AboutDynamicNotices />
-          </Suspense>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {db.announcements.map((item) => (
+              <div
+                key={item.id}
+                className="border-l-2 border-[#F15A24] pl-5 py-1 space-y-2"
+              >
+                <div className="flex items-center gap-3 text-[10px] font-tech uppercase tracking-wider">
+                  <span className="text-[#F15A24]">{item.category}</span>
+                  <span className="text-[#92949A]">· {item.date}</span>
+                </div>
+                <h3 className="font-display text-lg font-bold text-[#F4F1EC]">
+                  {item.title}
+                </h3>
+                <p className="text-sm text-[#92949A] leading-relaxed">
+                  {item.body}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
     </div>

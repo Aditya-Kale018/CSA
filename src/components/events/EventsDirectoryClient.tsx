@@ -17,7 +17,7 @@ const STATUS_TABS: Array<{ value: "all" | EventStatus; label: string }> = [
   { value: "all", label: "All Events" },
   { value: "upcoming", label: "Upcoming" },
   { value: "completed", label: "Completed" },
-  { value: "closed", label: "Series / Closed" },
+  { value: "closed", label: "Series" },
 ];
 
 export function EventsDirectoryClient({
@@ -56,45 +56,47 @@ export function EventsDirectoryClient({
 
   return (
     <div className="space-y-12">
-      {/* Featured Upcoming Highlight */}
+      {/* Open Registrations Spotlight (Single-Layer Editorial Cards, No Double-Nesting) */}
       {featured.length > 0 && (
-        <div className="rounded-3xl bg-gradient-to-br from-[#17191D] to-[#0E1014] border border-[#F15A24]/35 p-6 sm:p-8 space-y-5">
+        <div className="space-y-4">
           <div className="flex items-center gap-2 text-xs font-tech uppercase tracking-[0.2em] text-[#F15A24]">
             <Sparkles className="w-4 h-4" />
-            Featured Open Registrations
+            Open for Registration
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {featured.map((ev) => (
               <Link
                 key={ev.id}
                 href={`/events/${ev.slug}`}
-                className="group rounded-2xl bg-[#090909]/80 border border-white/10 hover:border-[#F15A24]/60 p-5 transition-all flex flex-col justify-between gap-4"
+                className="group rounded-3xl overflow-hidden bg-[#14161A] border border-[#F15A24]/35 hover:border-[#F15A24] transition-all flex flex-col"
               >
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-tech text-[10px] uppercase tracking-wider text-[#F15A24]">
-                      {ev.category}
-                    </span>
-                    {ev.isPlaceholder && (
-                      <span className="font-tech text-[10px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30">
-                        Template Event
-                      </span>
-                    )}
-                  </div>
-                  <h2 className="font-display text-xl font-bold text-[#F4F1EC] group-hover:text-[#F15A24] transition-colors">
-                    {ev.title}
-                  </h2>
-                  <p className="text-xs text-[#92949A] leading-relaxed">
-                    {ev.tagline}
-                  </p>
+                <div className="aspect-[3/2] bg-[#090909] overflow-hidden border-b border-white/10">
+                  <img
+                    src={ev.posterUrl}
+                    alt={ev.title}
+                    className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                  />
                 </div>
-                <div className="flex items-center justify-between text-xs pt-3 border-t border-white/10">
-                  <span className="text-[#92949A]">
-                    {registrationCounts[ev.id] || 0} registered
-                  </span>
-                  <span className="text-[#F15A24] font-semibold inline-flex items-center gap-1">
-                    Register Now <ArrowUpRight className="w-3.5 h-3.5" />
-                  </span>
+                <div className="p-6 flex-1 flex flex-col justify-between gap-4">
+                  <div className="space-y-1.5">
+                    <span className="font-tech text-[10px] uppercase tracking-wider text-[#F15A24]">
+                      {ev.category} · {ev.date}
+                    </span>
+                    <h2 className="font-display text-2xl font-bold text-[#F4F1EC] group-hover:text-[#F15A24] transition-colors">
+                      {ev.title}
+                    </h2>
+                    <p className="text-sm text-[#92949A] leading-relaxed">
+                      {ev.tagline}
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-between text-xs pt-3 border-t border-white/10">
+                    <span className="text-[#92949A]">
+                      {registrationCounts[ev.id] || 0} registered · {ev.venue}
+                    </span>
+                    <span className="text-[#F15A24] font-semibold inline-flex items-center gap-1 shrink-0">
+                      Register Now <ArrowUpRight className="w-3.5 h-3.5" />
+                    </span>
+                  </div>
                 </div>
               </Link>
             ))}
@@ -103,7 +105,7 @@ export function EventsDirectoryClient({
       )}
 
       {/* Search & Filter Controls */}
-      <div className="space-y-4">
+      <div className="space-y-4 pt-2 border-t border-white/10">
         <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
           <div className="relative flex-1 max-w-md">
             <Search className="w-4 h-4 text-[#92949A] absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -112,7 +114,7 @@ export function EventsDirectoryClient({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search events, hackathons, speaker sessions..."
-              className="w-full rounded-xl bg-[#17191D] border border-white/10 pl-10 pr-4 py-2.5 text-sm text-[#F4F1EC] placeholder:text-[#92949A] focus:border-[#F15A24] focus:outline-none"
+              className="w-full rounded-xl bg-[#14161A] border border-white/10 pl-10 pr-4 py-2.5 text-sm text-[#F4F1EC] placeholder:text-[#92949A] focus:border-[#F15A24] focus:outline-none"
             />
           </div>
 
@@ -126,7 +128,7 @@ export function EventsDirectoryClient({
                   "px-3.5 py-2 rounded-full text-xs font-medium transition-colors border",
                   statusFilter === tab.value
                     ? "bg-[#F15A24] text-[#090909] border-[#F15A24] font-semibold"
-                    : "bg-[#17191D] text-[#92949A] border-white/10 hover:text-[#F4F1EC]"
+                    : "bg-[#14161A] text-[#92949A] border-white/10 hover:text-[#F4F1EC]"
                 )}
               >
                 {tab.label}
@@ -157,9 +159,9 @@ export function EventsDirectoryClient({
         </div>
       </div>
 
-      {/* Results Grid */}
+      {/* Directory Index */}
       {filtered.length === 0 ? (
-        <div className="rounded-3xl bg-[#17191D] border border-white/10 p-12 text-center space-y-2">
+        <div className="rounded-3xl bg-[#14161A] border border-white/10 p-12 text-center space-y-2">
           <p className="font-display text-lg font-bold text-[#F4F1EC]">
             No matching events found
           </p>
@@ -168,84 +170,75 @@ export function EventsDirectoryClient({
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="divide-y divide-white/10 border-y border-white/10">
           {filtered.map((ev) => (
             <Link
               key={ev.id}
               href={`/events/${ev.slug}`}
-              className="group rounded-3xl bg-[#17191D] border border-white/10 hover:border-[#F15A24]/60 p-6 sm:p-7 flex flex-col justify-between transition-all"
+              className="group py-6 grid grid-cols-1 md:grid-cols-12 gap-5 items-center hover:bg-white/[0.02] px-2 transition-colors"
             >
-              <div className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-tech text-[10px] uppercase tracking-[0.18em] px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[#F4F1EC]">
+              <div className="md:col-span-3">
+                <img
+                  src={ev.posterUrl}
+                  alt={ev.title}
+                  className="w-full aspect-[16/10] object-cover rounded-2xl border border-white/10 group-hover:border-[#F15A24]/50 transition-colors"
+                />
+              </div>
+
+              <div className="md:col-span-6 space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-tech text-[10px] uppercase tracking-[0.16em] text-[#F15A24]">
                     {ev.category}
                   </span>
-                  <div className="flex items-center gap-2">
-                    {ev.isPlaceholder && (
-                      <span className="font-tech text-[10px] uppercase px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30">
-                        Placeholder
-                      </span>
+                  <span
+                    className={cn(
+                      "font-tech text-[10px] uppercase px-2.5 py-0.5 rounded-full border",
+                      ev.status === "upcoming" &&
+                        "bg-[#F15A24]/15 text-[#F15A24] border-[#F15A24]/40",
+                      ev.status === "completed" &&
+                        "bg-emerald-500/10 text-emerald-300 border-emerald-500/30",
+                      ev.status === "closed" &&
+                        "bg-white/5 text-[#92949A] border-white/15"
                     )}
-                    <span
-                      className={cn(
-                        "font-tech text-[10px] uppercase tracking-wider px-3 py-1 rounded-full border",
-                        ev.status === "upcoming" &&
-                          "bg-[#F15A24]/15 text-[#F15A24] border-[#F15A24]/40",
-                        ev.status === "completed" &&
-                          "bg-emerald-500/10 text-emerald-300 border-emerald-500/30",
-                        ev.status === "closed" &&
-                          "bg-white/5 text-[#92949A] border-white/15"
-                      )}
-                    >
-                      {ev.status === "upcoming"
-                        ? ev.registrationOpen
-                          ? "Upcoming · Open"
-                          : "Upcoming · Closed"
-                        : ev.status === "completed"
-                        ? "Completed"
-                        : "Ongoing / Closed"}
-                    </span>
-                  </div>
+                  >
+                    {ev.status === "upcoming"
+                      ? ev.registrationOpen
+                        ? "Upcoming · Open"
+                        : "Upcoming"
+                      : ev.status === "completed"
+                      ? "Completed"
+                      : "Ongoing Series"}
+                  </span>
                 </div>
-
-                <div>
-                  <h3 className="font-display text-2xl font-bold text-[#F4F1EC] group-hover:text-[#F15A24] transition-colors">
-                    {ev.title}
-                  </h3>
-                  <p className="text-sm text-[#F4F1EC]/75 mt-1">{ev.tagline}</p>
-                </div>
-
+                <h3 className="font-display text-2xl font-bold text-[#F4F1EC] group-hover:text-[#F15A24] transition-colors">
+                  {ev.title}
+                </h3>
                 <p className="text-sm text-[#92949A] leading-relaxed">
                   {ev.summary}
                 </p>
               </div>
 
-              <div className="mt-6 pt-4 border-t border-white/10 space-y-3">
-                <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-[#92949A]">
-                  <span className="inline-flex items-center gap-1.5">
+              <div className="md:col-span-3 flex flex-col md:items-end justify-between gap-3 text-xs text-[#92949A]">
+                <div className="space-y-1 md:text-right">
+                  <p className="inline-flex md:justify-end items-center gap-1.5 text-[#F4F1EC]">
                     <Calendar className="w-3.5 h-3.5 text-[#F15A24]" />
                     {ev.date}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
+                  </p>
+                  <p className="flex md:justify-end items-center gap-1.5">
                     <MapPin className="w-3.5 h-3.5 text-[#F15A24]" />
                     {ev.venue}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
+                  </p>
+                  <p className="flex md:justify-end items-center gap-1.5">
                     <Users className="w-3.5 h-3.5 text-[#F15A24]" />
                     {ev.teamSizeMax === 1
                       ? "Individual"
-                      : `${ev.teamSizeMin}–${ev.teamSizeMax} / team`}
-                  </span>
+                      : `${ev.teamSizeMin}–${ev.teamSizeMax} per team`}
+                  </p>
                 </div>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-tech text-[#92949A]">
-                    {ev.fee}
-                  </span>
-                  <span className="font-semibold text-[#F4F1EC] group-hover:text-[#F15A24] inline-flex items-center gap-1">
-                    {ev.registrationOpen ? "Open Registration" : "View Archive"}
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </span>
-                </div>
+                <span className="font-semibold text-[#F15A24] inline-flex items-center gap-1">
+                  {ev.registrationOpen ? "Register" : "View Details"}
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </span>
               </div>
             </Link>
           ))}

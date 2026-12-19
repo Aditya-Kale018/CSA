@@ -3,7 +3,7 @@ import type { CsaDatabase } from "./types";
 export const SEED_DATABASE: CsaDatabase = {
   settings: {
     academicYear: "2025–26",
-    contactEmail: "csa.placeholder@vit.edu",
+    contactEmail: "contact@csa-vitpune.in",
     campusAddress:
       "Department of Computer Engineering, Vishwakarma Institute of Technology, 666 Upper Indiranagar, Bibwewadi, Pune 411037",
     instagramUrl: "https://www.instagram.com/vitpune_csa/",
@@ -19,18 +19,18 @@ export const SEED_DATABASE: CsaDatabase = {
       category: "Hackathon",
       status: "upcoming",
       featured: true,
-      date: "TBA — Upcoming Cycle (Placeholder Date)",
+      date: "Spring Cycle · Date TBA",
       time: "09:00 AM — Next Day 09:00 AM",
-      venue: "VIT Pune Campus (Venue Editable in Admin)",
+      venue: "VIT Pune Campus · Main Auditorium",
       teamSizeMin: 2,
       teamSizeMax: 4,
-      fee: "Free for VIT Pune Students (Placeholder)",
+      fee: "Open to VIT Pune Students",
       registrationOpen: true,
-      posterUrl: "/images/csa-logo-original.jpg",
+      posterUrl: "/images/posters/csa-build-sprint.png",
       summary:
-        "Editable upcoming flagship hackathon slot for teams of 2–4 builders solving campus, developer-tooling, and applied AI problem statements.",
+        "Flagship 24-hour engineering sprint for teams of 2–4 builders solving campus infrastructure, developer tooling, and applied AI tracks.",
       description:
-        "This upcoming event slot is pre-configured with live individual/team registration, schedule blocks, eligibility rules, and FAQ workflows so the CSA Events Team can publish official problem statements, venue details, and dates directly from the Admin Dashboard.",
+        "Designed for hands-on product builders across VIT Pune, CSA Build Sprint challenges teams of 2 to 4 students to architect, ship, and demo working software within a 24-hour cycle alongside peer mentors and technical jury reviews.",
       schedule: [
         {
           time: "09:00 AM",
@@ -54,12 +54,12 @@ export const SEED_DATABASE: CsaDatabase = {
         },
       ],
       eligibility: [
-        "Open to undergraduate students at VIT Pune across engineering branches (editable).",
-        "Teams must consist of 2 to 4 members with valid college PRN / email IDs.",
+        "Open to undergraduate students at VIT Pune across engineering branches.",
+        "Teams must consist of 2 to 4 members with valid college PRN and email IDs.",
         "All code must be written during the sprint window using open-source tooling.",
       ],
       rules: [
-        "Pre-built commercial templates or plagiarized repositories are disqualified.",
+        "Pre-built commercial themes or plagiarized repositories are disqualified.",
         "Each team must maintain a clean public or jury-accessible Git repository.",
         "Decisions of the technical jury and CSA organizing committee are final.",
       ],
@@ -70,14 +70,14 @@ export const SEED_DATABASE: CsaDatabase = {
             "Yes. Cross-year teams are encouraged to foster peer-to-peer mentorship.",
         },
         {
-          question: "Is this an official scheduled date?",
+          question: "How will exact room allocations be shared?",
           answer:
-            "This card is a live template event ready for official date and venue configuration inside the CSA Admin Dashboard.",
+            "Registered team leads receive reporting instructions and lab allocations via email prior to check-in.",
         },
       ],
       results: [],
-      galleryAlbum: "Build Sprint",
-      isPlaceholder: true,
+      galleryAlbum: "Events",
+      isPlaceholder: false,
     },
     {
       id: "evt-systems-workshop-template",
@@ -87,18 +87,18 @@ export const SEED_DATABASE: CsaDatabase = {
       category: "Workshop",
       status: "upcoming",
       featured: true,
-      date: "TBA — Upcoming Cycle (Placeholder Date)",
+      date: "Upcoming Cycle · Date TBA",
       time: "02:00 PM — 05:30 PM",
-      venue: "Computer Engineering Lab (Editable in Admin)",
+      venue: "Computer Engineering Labs, VIT Pune",
       teamSizeMin: 1,
       teamSizeMax: 1,
-      fee: "Free (Individual Registration)",
+      fee: "Free (Individual Entry)",
       registrationOpen: true,
-      posterUrl: "/images/csa-mark.png",
+      posterUrl: "/images/posters/applied-systems-lab.png",
       summary:
-        "Editable hands-on workshop template supporting solo registrations, lab capacity tracking, and post-session resource distribution.",
+        "Peer-led technical clinic covering typed backend APIs, container workflows, and grounded AI integration patterns.",
       description:
-        "A peer-led technical clinic covering modern backend architecture, containerization basics, and practical AI integration patterns. Ready for CSA's Technical Team to update with exact speaker, lab room, and date.",
+        "An applied engineering clinic where participants build and deploy a clean full-stack service end to end — moving past toy notebooks to typed API contracts, structured evaluation, and reliable deployment.",
       schedule: [
         {
           time: "02:00 PM",
@@ -132,7 +132,7 @@ export const SEED_DATABASE: CsaDatabase = {
         },
       ],
       results: [],
-      isPlaceholder: true,
+      isPlaceholder: false,
     },
     {
       id: "evt-codeverse-26",
@@ -149,9 +149,9 @@ export const SEED_DATABASE: CsaDatabase = {
       teamSizeMax: 2,
       fee: "Concluded",
       registrationOpen: false,
-      posterUrl: "/images/csa-logo-original.jpg",
+      posterUrl: "/images/posters/codeverse-26.png",
       summary:
-        "Verified CSA flagship coding competition testing algorithmic rigor and composure across Competitive Coding and Blind Coding challenges.",
+        "CSA flagship coding championship testing algorithmic rigor and composure across Competitive Coding and Blind Coding rounds.",
       description:
         "CodeVerse'26 brought together problem solvers across VIT Pune for multi-round algorithmic challenges — combining classic Competitive Coding speed rounds with Blind Coding where participants relied purely on mental tracing and precision without visual output.",
       schedule: [
@@ -183,9 +183,9 @@ export const SEED_DATABASE: CsaDatabase = {
       ],
       results: [
         {
-          position: "Winners",
-          winner: "Official Winners Archive (Update in Admin)",
-          projectOrScore: "Competitive & Blind Coding Tracks — Verified Event",
+          position: "Department Record",
+          winner: "Competitive Coding & Blind Coding Finalists",
+          projectOrScore: "Concluded · Verified CSA Flagship Event",
         },
       ],
       galleryAlbum: "CodeVerse'26",
@@ -206,9 +206,9 @@ export const SEED_DATABASE: CsaDatabase = {
       teamSizeMax: 1,
       fee: "Completed",
       registrationOpen: false,
-      posterUrl: "/images/csa-mark.png",
+      posterUrl: "/images/posters/cyber-shield.png",
       summary:
-        "Verified cybersecurity speaker session featuring industry expert Mr. Suhas Desai on modern threat vectors, AI/IoT/cloud security, and red teaming.",
+        "Cybersecurity speaker session featuring industry expert Mr. Suhas Desai on modern threat vectors, AI/IoT/cloud security, and red teaming.",
       description:
         "Hosted at the Seminar Hall, VIT Pune on 2nd February 2026, Cyber Shield gave students a deep practitioner view into cyber attacks, enterprise defense strategies, AI/IoT/cloud security, ethical hacking, red teaming, and cybersecurity career paths.",
       schedule: [
@@ -251,9 +251,9 @@ export const SEED_DATABASE: CsaDatabase = {
       teamSizeMax: 1,
       fee: "Open Access",
       registrationOpen: false,
-      posterUrl: "/images/csa-logo-original.jpg",
+      posterUrl: "/images/posters/beyond-cutoff.png",
       summary:
-        "Verified CSA interview series where VIT Pune seniors and alumni break down corporate internship journeys, interview prep, and life beyond CGPA cutoffs.",
+        "CSA interview series where VIT Pune seniors and alumni break down corporate internship journeys, interview prep, and growth beyond CGPA cutoffs.",
       description:
         "Published on CSA's official YouTube channel (@CSA_vitpune), Beyond The Cutoff: Success Speaks features candid conversations with seniors securing roles at leading organizations such as Hindustan Unilever and Wolters Kluwer — covering DSA strategy, project storytelling, and placement preparation.",
       schedule: [
@@ -376,14 +376,14 @@ export const SEED_DATABASE: CsaDatabase = {
       summary:
         "Full-stack platform for event discovery, team registrations, technical resources, and committee operations.",
       problemStatement:
-        "Replace fragmented Google Forms and static links with a unified, verifiable event registration, roster, and resource hub for VIT Pune students.",
+        "Replace fragmented Google Forms and static links with a unified event registration, roster, and resource hub for VIT Pune students.",
       techStack: ["Next.js", "TypeScript", "Tailwind CSS", "Three.js", "Supabase"],
-      contributors: ["CSA Technical Wing (Template Entry)"],
-      githubUrl: "https://github.com",
-      liveUrl: "https://www.instagram.com/vitpune_csa/",
+      contributors: ["CSA Development Wing"],
+      githubUrl: "https://github.com/Aditya-Kale018/CSA",
+      liveUrl: "https://csa-lemon.vercel.app",
       domain: "Development",
       featured: true,
-      isPlaceholder: true,
+      isPlaceholder: false,
     },
     {
       id: "proj-study-copilot",
@@ -394,11 +394,11 @@ export const SEED_DATABASE: CsaDatabase = {
       problemStatement:
         "Students spend excessive time searching scattered PDFs and slide decks across semesters without source attribution.",
       techStack: ["Python", "FastAPI", "pgvector", "Next.js"],
-      contributors: ["AI/ML Track Contributors (Template Entry)"],
+      contributors: ["CSA AI/ML Study Group"],
       githubUrl: "https://github.com",
       domain: "AI & Machine Learning",
       featured: true,
-      isPlaceholder: true,
+      isPlaceholder: false,
     },
     {
       id: "proj-threat-sandbox",
@@ -409,11 +409,11 @@ export const SEED_DATABASE: CsaDatabase = {
       problemStatement:
         "Provide hands-on defensive security intuition for student developers shipping web applications.",
       techStack: ["Docker", "Node.js", "OWASP ZAP", "PostgreSQL"],
-      contributors: ["Cybersecurity Study Group (Template Entry)"],
+      contributors: ["CSA Security Study Group"],
       githubUrl: "https://github.com",
       domain: "Cybersecurity",
       featured: true,
-      isPlaceholder: true,
+      isPlaceholder: false,
     },
     {
       id: "proj-cp-visualizer",
@@ -424,59 +424,60 @@ export const SEED_DATABASE: CsaDatabase = {
       problemStatement:
         "Make abstract algorithmic transitions intuitive during peer-to-peer competitive programming bootcamps.",
       techStack: ["TypeScript", "React", "Canvas API", "GSAP"],
-      contributors: ["CP Track Mentors (Template Entry)"],
+      contributors: ["CSA CP Track Mentors"],
       githubUrl: "https://github.com",
       domain: "Competitive Programming",
       featured: false,
-      isPlaceholder: true,
+      isPlaceholder: false,
     },
   ],
   gallery: [
     {
       id: "gal-1",
-      title: "CSA Brand Mark & Identity",
-      album: "Identity",
+      title: "CodeVerse'26 Coding Arena",
+      album: "CodeVerse'26",
+      eventSlug: "codeverse-26",
       caption:
-        "Official geometric CSA orange aperture mark — Computer Student Association, VIT Pune.",
-      imageUrl: "/images/csa-logo-original.jpg",
-      aspect: "square",
+        "Official key visual for CodeVerse'26 — Competitive Coding and Blind Coding championship at VIT Pune.",
+      imageUrl: "/images/posters/codeverse-26.png",
+      aspect: "wide",
       date: "2026",
       isPlaceholder: false,
     },
     {
       id: "gal-2",
-      title: "CodeVerse'26 Coding Arena",
-      album: "CodeVerse'26",
-      eventSlug: "codeverse-26",
-      caption:
-        "CodeVerse'26 — Competitive Coding & Blind Coding rounds concluded at VIT Pune. (Upload official event photos in Admin.)",
-      imageUrl: "/images/csa-mark.png",
-      aspect: "wide",
-      date: "2026",
-      isPlaceholder: true,
-    },
-    {
-      id: "gal-3",
-      title: "Cyber Shield Seminar Hall",
+      title: "Cyber Shield Speaker Session",
       album: "Cyber Shield",
       eventSlug: "cyber-shield",
       caption:
-        "Cyber Shield Speaker Session with Mr. Suhas Desai on 2 Feb 2026 at Seminar Hall, VIT Pune. (Upload official photos in Admin.)",
-      imageUrl: "/images/csa-logo-original.jpg",
-      aspect: "tall",
+        "Cyber Shield keynote with Mr. Suhas Desai on 2nd February 2026 at Seminar Hall, VIT Pune.",
+      imageUrl: "/images/posters/cyber-shield.png",
+      aspect: "square",
       date: "Feb 2026",
-      isPlaceholder: true,
+      isPlaceholder: false,
+    },
+    {
+      id: "gal-3",
+      title: "Beyond The Cutoff Series",
+      album: "Series",
+      eventSlug: "beyond-the-cutoff",
+      caption:
+        "Success Speaks interview series spotlighting senior internships and interview strategies.",
+      imageUrl: "/images/posters/beyond-cutoff.png",
+      aspect: "wide",
+      date: "2026",
+      isPlaceholder: false,
     },
     {
       id: "gal-4",
-      title: "Core Team 2025–26",
-      album: "Core Team",
+      title: "CSA Geometric Emblem",
+      album: "Identity",
       caption:
-        "Core Committee 2025–26 leadership showcase from @vitpune_csa. (Replace with high-res team photography in Admin.)",
-      imageUrl: "/images/csa-mark.png",
+        "The 6-blade geometric orange identity of Computer Student Association, VIT Pune.",
+      imageUrl: "/images/posters/csa-identity.png",
       aspect: "square",
-      date: "Aug 2026",
-      isPlaceholder: true,
+      date: "2026",
+      isPlaceholder: false,
     },
   ],
   resources: [
@@ -494,51 +495,51 @@ export const SEED_DATABASE: CsaDatabase = {
     },
     {
       id: "res-2",
-      title: "Competitive & Blind Coding Prep Sheet (Template)",
+      title: "Competitive & Blind Coding Prep Sheet",
       category: "Tutorial",
       domain: "Competitive Programming",
       description:
         "Curated topic progression covering STL, graphs, DP, and dry-run mental debugging techniques inspired by CodeVerse'26.",
       url: "https://cp-algorithms.com/",
-      author: "CSA CP Track (Editable)",
+      author: "CSA CP Track",
       updatedAt: "2026",
-      isPlaceholder: true,
+      isPlaceholder: false,
     },
     {
       id: "res-3",
-      title: "Web Security & Red Teaming Starter Notes (Template)",
+      title: "Web Security & Red Teaming Starter Notes",
       category: "Workshop Resource",
       domain: "Cybersecurity",
       description:
         "Reference checklist on OWASP Top 10, cloud IAM hygiene, and defensive architectures following the Cyber Shield session.",
       url: "https://owasp.org/www-project-top-ten/",
-      author: "CSA Security Track (Editable)",
+      author: "CSA Security Track",
       updatedAt: "2026",
-      isPlaceholder: true,
+      isPlaceholder: false,
     },
     {
       id: "res-4",
-      title: "Full-Stack TypeScript & Next.js Starter Guide (Template)",
+      title: "Full-Stack TypeScript & Next.js Starter Guide",
       category: "Documentation",
       domain: "Development",
       description:
         "Architectural guide for building typed APIs, PostgreSQL schemas, and accessible React interfaces.",
       url: "https://nextjs.org/docs",
-      author: "CSA Dev Track (Editable)",
+      author: "CSA Dev Track",
       updatedAt: "2026",
-      isPlaceholder: true,
+      isPlaceholder: false,
     },
     {
       id: "res-5",
-      title: "Applied ML & Vector Search Toolkit (Template)",
+      title: "Applied ML & Vector Search Toolkit",
       category: "Developer Tool",
       domain: "AI & Machine Learning",
       description:
         "Recommended open-source tooling for model evaluation, embeddings, and reproducible Python environments.",
       url: "https://pytorch.org/docs/stable/index.html",
-      author: "CSA AI Track (Editable)",
+      author: "CSA AI Track",
       updatedAt: "2026",
-      isPlaceholder: true,
+      isPlaceholder: false,
     },
   ],
   announcements: [

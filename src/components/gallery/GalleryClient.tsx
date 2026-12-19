@@ -60,7 +60,7 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
               "px-4 py-2 rounded-full text-xs font-medium border transition-colors",
               album === a
                 ? "bg-[#F15A24] text-[#090909] border-[#F15A24] font-semibold"
-                : "bg-[#17191D] text-[#92949A] border-white/10 hover:text-[#F4F1EC]"
+                : "bg-[#14161A] text-[#92949A] border-white/10 hover:text-[#F4F1EC]"
             )}
           >
             {a}
@@ -68,40 +68,33 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
         ))}
       </div>
 
-      {/* Responsive Masonry Columns */}
-      <div className="columns-1 sm:columns-2 lg:columns-3 gap-5 space-y-5">
+      {/* Balanced Editorial 2-Column Poster Showcase */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {filtered.map((item, idx) => (
           <button
             key={item.id}
             type="button"
             onClick={() => setActiveIndex(idx)}
-            className="break-inside-avoid group relative w-full text-left rounded-2xl overflow-hidden bg-[#17191D] border border-white/10 hover:border-[#F15A24]/60 transition-all block"
+            className="group relative w-full text-left rounded-3xl overflow-hidden bg-[#14161A] border border-white/10 hover:border-[#F15A24]/60 transition-all block"
           >
-            <div
-              className={cn(
-                "w-full bg-[#090909] flex items-center justify-center p-6",
-                item.aspect === "tall" && "aspect-[3/4]",
-                item.aspect === "wide" && "aspect-[16/10]",
-                item.aspect === "square" && "aspect-square"
-              )}
-            >
+            <div className="w-full aspect-[16/10] bg-[#090909] overflow-hidden border-b border-white/10">
               <img
                 src={item.imageUrl}
                 alt={item.title}
-                className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
+                className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
               />
             </div>
-            <div className="p-4 space-y-1.5 border-t border-white/10">
+            <div className="p-5 sm:p-6 space-y-1.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-tech text-[10px] uppercase tracking-wider text-[#F15A24]">
                   {item.album} · {item.date}
                 </span>
                 <Maximize2 className="w-3.5 h-3.5 text-[#92949A] group-hover:text-[#F15A24]" />
               </div>
-              <h3 className="font-display text-base font-bold text-[#F4F1EC]">
+              <h3 className="font-display text-xl font-bold text-[#F4F1EC]">
                 {item.title}
               </h3>
-              <p className="text-xs text-[#92949A] leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#92949A] leading-relaxed">
                 {item.caption}
               </p>
             </div>
