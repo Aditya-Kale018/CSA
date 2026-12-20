@@ -9,6 +9,8 @@ type CollectionSection =
   | "events"
   | "registrations"
   | "team"
+  | "secretaries"
+  | "secretaryVerticals"
   | "projects"
   | "gallery"
   | "resources"
@@ -26,15 +28,23 @@ const URL_FIELDS = new Set([
   "github",
   "instagram",
   "avatarUrl",
+  "photoUrl",
   "instagramUrl",
   "linkedinUrl",
   "youtubeUrl",
 ]);
 
-function isSafeUrl(value: string): boolean {
+function isSafeUrl(value: string, fieldName: string): boolean {
   const trimmed = value.trim();
   if (!trimmed) return true;
   if (trimmed.startsWith("/") && !trimmed.startsWith("//")) return true;
+  if (
+    (fieldName === "photoUrl" || fieldName === "avatarUrl") &&
+    /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/.test(trimmed) &&
+    trimmed.length <= 2_200_000
+  ) {
+    return true;
+  }
   try {
     const parsed = new URL(trimmed);
     return parsed.protocol === "https:" || parsed.protocol === "http:";
@@ -45,8 +55,8 @@ function isSafeUrl(value: string): boolean {
 
 function validateRecordUrls(obj: Record<string, unknown>): string | null {
   for (const [key, val] of Object.entries(obj)) {
-    if (URL_FIELDS.has(key) && typeof val === "string" && !isSafeUrl(val)) {
-      return `Invalid URL in field "${key}". Only http(s) or relative "/" paths are allowed.`;
+    if (URL_FIELDS.has(key) && typeof val === "string" && !isSafeUrl(val, key)) {
+      return `Invalid URL in field "${key}". Only http(s), relative "/" paths, or validated image uploads are allowed.`;
     }
   }
   return null;
@@ -61,8 +71,9 @@ export async function POST(request: Request) {
   try {
     const body = (await request.json()) as {
       section: CollectionSection | "settings";
-      action: "upsert" | "delete" | "update_settings" | "update_status";
+      action: "upsert" | "delete" | "update_settings" | "update_status" | "reorder";
       item?: Record<string, unknown>;
+      items?: Array<Record<string, unknown>>;
       id?: string;
       status?: string;
       resolved?: boolean;
@@ -105,6 +116,27 @@ export async function POST(request: Request) {
       if (body.section === "settings") return current;
       const key = body.section as CollectionSection;
 
+      if (body.action === "reorder" && Array.isArray(body.items)) {
+        const orderMap = new Map(
+          body.items.map((entry, idx) => [
+            String(entry.id),
+            typeof entry.displayOrder === "number"
+              ? entry.displayOrder
+              : idx + 1,
+          ])
+        );
+        return {
+          ...current,
+          [key]: (
+            current[key] as unknown as Array<Record<string, unknown>>
+          ).map((entry) =>
+            orderMap.has(String(entry.id))
+              ? { ...entry, displayOrder: orderMap.get(String(entry.id)) }
+              : entry
+          ),
+        };
+      }
+
       if (body.action === "delete" && body.id) {
         return {
           ...current,
@@ -144,7 +176,10 @@ export async function POST(request: Request) {
 
         incoming.id = id;
         if (
-          (key === "events" || key === "team" || key === "projects") &&
+          (key === "events" ||
+            key === "team" ||
+            key === "projects" ||
+            key === "secretaryVerticals") &&
           (!incoming.slug || typeof incoming.slug !== "string")
         ) {
           const base = String(incoming.title || incoming.name || id);
@@ -158,6 +193,8 @@ export async function POST(request: Request) {
             ? existingList.map((entry) =>
                 entry.id === id ? { ...entry, ...incoming } : entry
               )
+            : key === "secretaries" || key === "secretaryVerticals"
+            ? [...existingList, incoming]
             : [incoming, ...existingList],
         };
       }

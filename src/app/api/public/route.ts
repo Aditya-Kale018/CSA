@@ -19,6 +19,12 @@ export async function GET() {
       events: db.events,
       registrationCounts,
       team: db.team,
+      secretaryVerticals: [...db.secretaryVerticals].sort(
+        (a, b) => a.displayOrder - b.displayOrder
+      ),
+      secretaries: db.secretaries
+        .filter((s) => s.published !== false)
+        .sort((a, b) => a.displayOrder - b.displayOrder),
       projects: db.projects,
       gallery: db.gallery,
       resources: db.resources,

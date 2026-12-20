@@ -148,6 +148,8 @@ export function canAccessSection(
     | "events"
     | "registrations"
     | "team"
+    | "secretaries"
+    | "secretaryVerticals"
     | "projects"
     | "gallery"
     | "resources"
@@ -170,6 +172,8 @@ export function canAccessSection(
     return [
       "overview",
       "team",
+      "secretaries",
+      "secretaryVerticals",
       "projects",
       "gallery",
       "resources",

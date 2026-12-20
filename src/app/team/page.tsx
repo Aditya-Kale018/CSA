@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { TeamDirectoryClient } from "@/components/team/TeamDirectoryClient";
+import { ManagementSecretariesSection } from "@/components/team/ManagementSecretariesSection";
 import { getCachedDatabase } from "@/lib/store";
 
 export const metadata: Metadata = {
@@ -26,6 +27,10 @@ export default async function TeamPage() {
           <TeamDirectoryClient team={db.team} />
         </div>
       </section>
+      <ManagementSecretariesSection
+        verticals={db.secretaryVerticals}
+        secretaries={db.secretaries}
+      />
     </div>
   );
 }

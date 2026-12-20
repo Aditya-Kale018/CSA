@@ -103,6 +103,24 @@ export interface TeamMember {
   isPlaceholder?: boolean;
 }
 
+export interface SecretaryVertical {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  displayOrder: number;
+}
+
+export interface ManagementSecretary {
+  id: string;
+  name: string;
+  designation: string;
+  verticalId: string;
+  photoUrl?: string;
+  displayOrder: number;
+  published: boolean;
+}
+
 export type DomainKey =
   | "Development"
   | "AI & Machine Learning"
@@ -211,6 +229,8 @@ export interface CsaDatabase {
   events: EventItem[];
   registrations: Registration[];
   team: TeamMember[];
+  secretaryVerticals: SecretaryVertical[];
+  secretaries: ManagementSecretary[];
   projects: ProjectItem[];
   gallery: GalleryItem[];
   resources: ResourceItem[];

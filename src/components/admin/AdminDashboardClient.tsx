@@ -23,12 +23,19 @@ import {
   ExternalLink,
   Database,
   Shield,
+  ArrowUp,
+  ArrowDown,
+  Eye,
+  EyeOff,
+  Upload,
 } from "lucide-react";
 import type {
   AdminSession,
   CsaDatabase,
   EventItem,
   TeamMember,
+  ManagementSecretary,
+  SecretaryVertical,
   ProjectItem,
   GalleryItem,
   ResourceItem,
@@ -39,6 +46,7 @@ import type { StorageMode } from "@/lib/store";
 import { CSALogoMark } from "@/components/brand/CSALogoMark";
 import { Modal } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/ToastProvider";
+import { getInitials } from "@/lib/initials";
 import { cn } from "@/lib/utils";
 
 type SectionKey =
@@ -103,10 +111,24 @@ export function AdminDashboardClient({
   const [storageMode, setStorageMode] = useState<StorageMode>(initialStorageMode);
   const [active, setActive] = useState<SectionKey>("overview");
   const [regEventFilter, setRegEventFilter] = useState("all");
+  const [teamSubTab, setTeamSubTab] = useState<
+    "core" | "secretaries" | "verticals"
+  >("core");
+  const [secVerticalFilter, setSecVerticalFilter] = useState("all");
 
   // Modal state for creating/editing entities
   const [eventModal, setEventModal] = useState<Partial<EventItem> | null>(null);
   const [teamModal, setTeamModal] = useState<Partial<TeamMember> | null>(null);
+  const [secretaryModal, setSecretaryModal] =
+    useState<Partial<ManagementSecretary> | null>(null);
+  const [verticalModal, setVerticalModal] =
+    useState<Partial<SecretaryVertical> | null>(null);
+  const [deleteConfirm, setDeleteConfirm] = useState<{
+    section: "secretaries" | "secretaryVerticals";
+    id: string;
+    label: string;
+  } | null>(null);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [projectModal, setProjectModal] = useState<Partial<ProjectItem> | null>(null);
   const [galleryModal, setGalleryModal] = useState<Partial<GalleryItem> | null>(null);
   const [resourceModal, setResourceModal] = useState<Partial<ResourceItem> | null>(null);
@@ -137,6 +159,53 @@ export function AdminDashboardClient({
       });
       return false;
     }
+  };
+
+  const handlePhotoUpload = async (file: File) => {
+    setUploadingPhoto(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch("/api/admin/upload", {
+        method: "POST",
+        body: formData,
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Upload failed.");
+      setSecretaryModal((prev) =>
+        prev ? { ...prev, photoUrl: json.url } : prev
+      );
+      pushToast({ kind: "success", title: "Photograph uploaded" });
+    } catch (err) {
+      pushToast({
+        kind: "error",
+        title: "Upload Failed",
+        description: err instanceof Error ? err.message : "Could not upload",
+      });
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
+
+  const reorderCollection = async <
+    T extends { id: string; displayOrder: number },
+  >(
+    section: "secretaries" | "secretaryVerticals",
+    sorted: T[],
+    index: number,
+    direction: -1 | 1,
+    successMsg: string
+  ) => {
+    const targetIdx = index + direction;
+    if (targetIdx < 0 || targetIdx >= sorted.length) return;
+    const reordered = [...sorted];
+    const [moved] = reordered.splice(index, 1);
+    reordered.splice(targetIdx, 0, moved);
+    const items = reordered.map((entry, idx) => ({
+      id: entry.id,
+      displayOrder: idx + 1,
+    }));
+    await mutate({ section, action: "reorder", items }, successMsg);
   };
 
   const signOut = async () => {
@@ -248,11 +317,11 @@ export function AdminDashboardClient({
               {[
                 { label: "Total Events", val: data.events.length },
                 { label: "Registrations", val: data.registrations.length },
-                { label: "Team Members", val: data.team.length },
+                { label: "Core & Faculty", val: data.team.length },
+                { label: "Secretaries", val: data.secretaries.length },
                 { label: "Projects", val: data.projects.length },
                 { label: "Gallery Items", val: data.gallery.length },
                 { label: "Resources", val: data.resources.length },
-                { label: "Announcements", val: data.announcements.length },
                 { label: "Contact Inbox", val: data.messages.length },
               ].map((stat) => (
                 <div
@@ -525,79 +594,461 @@ export function AdminDashboardClient({
           </div>
         )}
 
-        {/* TEAM */}
+        {/* TEAM MANAGEMENT (Leadership/Core + Management Secretaries + Verticals) */}
         {active === "team" && (
           <div className="space-y-6">
-            <div className="flex items-center justify-between">
-              <h1 className="font-display text-2xl font-bold">
-                Team Management ({data.team.length})
-              </h1>
-              <button
-                type="button"
-                onClick={() =>
-                  setTeamModal({
-                    name: "",
-                    role: "",
-                    vertical: "technical",
-                    designation: "",
-                    yearBranch: "Computer Engineering · VIT Pune",
-                    bio: "",
-                    linkedin: "",
-                    isPlaceholder: false,
-                  })
-                }
-                className="rounded-xl bg-[#F15A24] text-[#090909] font-semibold text-xs px-4 py-2.5 flex items-center gap-1.5"
-              >
-                <Plus className="w-4 h-4" /> Add Member
-              </button>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h1 className="font-display text-2xl font-bold">
+                  Team Management
+                </h1>
+                <p className="text-xs text-[#92949A]">
+                  Manage Leadership &amp; Core Committee, Management Secretaries,
+                  and Secretary Verticals.
+                </p>
+              </div>
+              {teamSubTab === "core" && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setTeamModal({
+                      name: "",
+                      role: "",
+                      vertical: "technical",
+                      designation: "",
+                      yearBranch: "Computer Engineering · VIT Pune",
+                      bio: "",
+                      linkedin: "",
+                      isPlaceholder: false,
+                    })
+                  }
+                  className="rounded-xl bg-[#F15A24] text-[#090909] font-semibold text-xs px-4 py-2.5 flex items-center gap-1.5"
+                >
+                  <Plus className="w-4 h-4" /> Add Core Member
+                </button>
+              )}
+              {teamSubTab === "secretaries" && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSecretaryModal({
+                      name: "",
+                      designation: "",
+                      verticalId:
+                        secVerticalFilter !== "all"
+                          ? secVerticalFilter
+                          : data.secretaryVerticals[0]?.id || "sec-vert-media",
+                      photoUrl: "",
+                      displayOrder: data.secretaries.length + 1,
+                      published: true,
+                    })
+                  }
+                  className="rounded-xl bg-[#F15A24] text-[#090909] font-semibold text-xs px-4 py-2.5 flex items-center gap-1.5"
+                >
+                  <Plus className="w-4 h-4" /> Add Secretary
+                </button>
+              )}
+              {teamSubTab === "verticals" && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setVerticalModal({
+                      title: "",
+                      description: "",
+                      displayOrder: data.secretaryVerticals.length + 1,
+                    })
+                  }
+                  className="rounded-xl bg-[#F15A24] text-[#090909] font-semibold text-xs px-4 py-2.5 flex items-center gap-1.5"
+                >
+                  <Plus className="w-4 h-4" /> Add Vertical
+                </button>
+              )}
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {data.team.map((tm) => {
-                const isPresident = tm.role.toLowerCase() === "president";
-                return (
-                  <div
-                    key={tm.id}
+
+            {/* Sub-Tabs */}
+            <div className="flex flex-wrap gap-2 border-b border-white/10 pb-3">
+              {[
+                {
+                  key: "core" as const,
+                  label: `Leadership & Core (${data.team.length})`,
+                },
+                {
+                  key: "secretaries" as const,
+                  label: `Management Secretaries (${data.secretaries.length})`,
+                },
+                {
+                  key: "verticals" as const,
+                  label: `Secretary Verticals (${data.secretaryVerticals.length})`,
+                },
+              ].map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setTeamSubTab(tab.key)}
+                  className={cn(
+                    "px-4 py-2 rounded-full text-xs font-medium border transition-colors",
+                    teamSubTab === tab.key
+                      ? "bg-[#F15A24] text-[#090909] border-[#F15A24] font-semibold"
+                      : "bg-[#17191D] text-[#92949A] border-white/10 hover:text-[#F4F1EC]"
+                  )}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            {/* SUB-TAB 1: EXISTING LEADERSHIP & CORE */}
+            {teamSubTab === "core" && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {data.team.map((tm) => {
+                  const isPresident = tm.role.toLowerCase() === "president";
+                  return (
+                    <div
+                      key={tm.id}
+                      className={cn(
+                        "rounded-2xl p-5 flex items-start justify-between gap-4 border",
+                        isPresident
+                          ? "bg-[#23140E] border-[#F15A24]"
+                          : "bg-[#17191D] border-white/10"
+                      )}
+                    >
+                      <div>
+                        <p className="font-tech text-[10px] uppercase text-[#F15A24]">
+                          {tm.vertical} ·{" "}
+                          {isPresident ? "★ President" : tm.role}
+                        </p>
+                        <h3 className="font-display font-bold text-base mt-0.5">
+                          {tm.name}
+                        </h3>
+                        <p className="text-xs text-[#92949A]">
+                          {tm.designation}
+                        </p>
+                      </div>
+                      <div className="flex gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setTeamModal(tm)}
+                          className="p-2 rounded-lg border border-white/10 text-xs"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            mutate(
+                              { section: "team", action: "delete", id: tm.id },
+                              "Member removed"
+                            )
+                          }
+                          className="p-2 rounded-lg border border-red-500/30 text-red-300 text-xs"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* SUB-TAB 2: MANAGEMENT SECRETARIES */}
+            {teamSubTab === "secretaries" && (
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setSecVerticalFilter("all")}
                     className={cn(
-                      "rounded-2xl p-5 flex items-start justify-between gap-4 border",
-                      isPresident
-                        ? "bg-[#23140E] border-[#F15A24]"
-                        : "bg-[#17191D] border-white/10"
+                      "px-3 py-1.5 rounded-full text-xs border",
+                      secVerticalFilter === "all"
+                        ? "bg-white/15 text-[#F4F1EC] border-white/30"
+                        : "bg-transparent text-[#92949A] border-white/10"
                     )}
                   >
-                    <div>
-                      <p className="font-tech text-[10px] uppercase text-[#F15A24]">
-                        {tm.vertical} · {isPresident ? "★ President" : tm.role}
-                      </p>
-                      <h3 className="font-display font-bold text-base mt-0.5">
-                        {tm.name}
-                      </h3>
-                      <p className="text-xs text-[#92949A]">{tm.designation}</p>
+                    All Verticals ({data.secretaries.length})
+                  </button>
+                  {[...data.secretaryVerticals]
+                    .sort((a, b) => a.displayOrder - b.displayOrder)
+                    .map((v) => {
+                      const cnt = data.secretaries.filter(
+                        (s) => s.verticalId === v.id
+                      ).length;
+                      return (
+                        <button
+                          key={v.id}
+                          type="button"
+                          onClick={() => setSecVerticalFilter(v.id)}
+                          className={cn(
+                            "px-3 py-1.5 rounded-full text-xs border",
+                            secVerticalFilter === v.id
+                              ? "bg-white/15 text-[#F4F1EC] border-white/30"
+                              : "bg-transparent text-[#92949A] border-white/10"
+                          )}
+                        >
+                          {v.title} ({cnt})
+                        </button>
+                      );
+                    })}
+                </div>
+
+                {(() => {
+                  const sortedSecs = [...data.secretaries]
+                    .filter(
+                      (s) =>
+                        secVerticalFilter === "all" ||
+                        s.verticalId === secVerticalFilter
+                    )
+                    .sort((a, b) => a.displayOrder - b.displayOrder);
+                  const vertMap = new Map(
+                    data.secretaryVerticals.map((v) => [v.id, v.title])
+                  );
+                  return (
+                    <div className="space-y-3">
+                      {sortedSecs.map((sec, idx) => (
+                        <div
+                          key={sec.id}
+                          className={cn(
+                            "rounded-2xl bg-[#17191D] border p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4",
+                            sec.published === false
+                              ? "border-amber-500/30 opacity-75"
+                              : "border-white/10"
+                          )}
+                        >
+                          <div className="flex items-center gap-3.5 min-w-0">
+                            {sec.photoUrl ? (
+                              <img
+                                src={sec.photoUrl}
+                                alt={sec.name}
+                                className="w-11 h-11 rounded-xl object-cover border border-white/15 shrink-0"
+                              />
+                            ) : (
+                              <div className="w-11 h-11 rounded-xl bg-[#090909] border border-white/15 flex items-center justify-center font-display font-bold text-xs text-[#F15A24] shrink-0">
+                                {getInitials(sec.name)}
+                              </div>
+                            )}
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="font-tech text-[10px] text-[#92949A]">
+                                  #{sec.displayOrder}
+                                </span>
+                                <span className="font-tech text-[10px] uppercase text-[#F15A24]">
+                                  {vertMap.get(sec.verticalId) || "Unassigned"}
+                                </span>
+                                <span
+                                  className={cn(
+                                    "font-tech text-[10px] uppercase px-2 py-0.5 rounded-full",
+                                    sec.published === false
+                                      ? "bg-amber-500/15 text-amber-300"
+                                      : "bg-emerald-500/15 text-emerald-300"
+                                  )}
+                                >
+                                  {sec.published === false
+                                    ? "Hidden"
+                                    : "Published"}
+                                </span>
+                              </div>
+                              <h3 className="font-display font-bold text-base text-[#F4F1EC] truncate">
+                                {sec.name}
+                              </h3>
+                              <p className="text-xs text-[#92949A] truncate">
+                                {sec.designation}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                            <button
+                              type="button"
+                              title="Move up"
+                              disabled={idx === 0}
+                              onClick={() =>
+                                reorderCollection(
+                                  "secretaries",
+                                  sortedSecs,
+                                  idx,
+                                  -1,
+                                  "Updated secretary order"
+                                )
+                              }
+                              className="p-2 rounded-lg border border-white/10 disabled:opacity-30 hover:border-[#F15A24]"
+                            >
+                              <ArrowUp className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              title="Move down"
+                              disabled={idx === sortedSecs.length - 1}
+                              onClick={() =>
+                                reorderCollection(
+                                  "secretaries",
+                                  sortedSecs,
+                                  idx,
+                                  1,
+                                  "Updated secretary order"
+                                )
+                              }
+                              className="p-2 rounded-lg border border-white/10 disabled:opacity-30 hover:border-[#F15A24]"
+                            >
+                              <ArrowDown className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              title={
+                                sec.published === false
+                                  ? "Publish profile"
+                                  : "Hide profile"
+                              }
+                              onClick={() =>
+                                mutate(
+                                  {
+                                    section: "secretaries",
+                                    action: "upsert",
+                                    item: {
+                                      ...sec,
+                                      published: sec.published === false,
+                                    },
+                                  },
+                                  sec.published === false
+                                    ? `Published ${sec.name}`
+                                    : `Hidden ${sec.name}`
+                                )
+                              }
+                              className="p-2 rounded-lg border border-white/10 hover:border-[#F15A24]"
+                            >
+                              {sec.published === false ? (
+                                <Eye className="w-3.5 h-3.5 text-emerald-400" />
+                              ) : (
+                                <EyeOff className="w-3.5 h-3.5 text-amber-300" />
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              title="Edit secretary"
+                              onClick={() => setSecretaryModal(sec)}
+                              className="p-2 rounded-lg border border-white/10 hover:border-[#F15A24]"
+                            >
+                              <Edit3 className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              title="Remove secretary"
+                              onClick={() =>
+                                setDeleteConfirm({
+                                  section: "secretaries",
+                                  id: sec.id,
+                                  label: `${sec.name} (${sec.designation})`,
+                                })
+                              }
+                              className="p-2 rounded-lg border border-red-500/30 text-red-300 hover:bg-red-500/10"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
                     </div>
-                    <div className="flex gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setTeamModal(tm)}
-                        className="p-2 rounded-lg border border-white/10 text-xs"
+                  );
+                })()}
+              </div>
+            )}
+
+            {/* SUB-TAB 3: SECRETARY VERTICALS */}
+            {teamSubTab === "verticals" && (
+              <div className="space-y-3">
+                {(() => {
+                  const sortedVerts = [...data.secretaryVerticals].sort(
+                    (a, b) => a.displayOrder - b.displayOrder
+                  );
+                  return sortedVerts.map((v, idx) => {
+                    const count = data.secretaries.filter(
+                      (s) => s.verticalId === v.id
+                    ).length;
+                    return (
+                      <div
+                        key={v.id}
+                        className="rounded-2xl bg-[#17191D] border border-white/10 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                       >
-                        <Edit3 className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          mutate(
-                            { section: "team", action: "delete", id: tm.id },
-                            "Member removed"
-                          )
-                        }
-                        className="p-2 rounded-lg border border-red-500/30 text-red-300 text-xs"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2">
+                            <span className="font-tech text-xs font-bold text-[#F15A24]">
+                              0{idx + 1}
+                            </span>
+                            <h3 className="font-display font-bold text-base text-[#F4F1EC]">
+                              {v.title}
+                            </h3>
+                            <span className="font-tech text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-[#92949A]">
+                              {count} secretaries
+                            </span>
+                          </div>
+                          <p className="text-xs text-[#92949A]">
+                            {v.description}
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            title="Move vertical up"
+                            disabled={idx === 0}
+                            onClick={() =>
+                              reorderCollection(
+                                "secretaryVerticals",
+                                sortedVerts,
+                                idx,
+                                -1,
+                                "Reordered secretary verticals"
+                              )
+                            }
+                            className="p-2 rounded-lg border border-white/10 disabled:opacity-30 hover:border-[#F15A24]"
+                          >
+                            <ArrowUp className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            title="Move vertical down"
+                            disabled={idx === sortedVerts.length - 1}
+                            onClick={() =>
+                              reorderCollection(
+                                "secretaryVerticals",
+                                sortedVerts,
+                                idx,
+                                1,
+                                "Reordered secretary verticals"
+                              )
+                            }
+                            className="p-2 rounded-lg border border-white/10 disabled:opacity-30 hover:border-[#F15A24]"
+                          >
+                            <ArrowDown className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            title="Edit vertical"
+                            onClick={() => setVerticalModal(v)}
+                            className="p-2 rounded-lg border border-white/10 hover:border-[#F15A24]"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            title="Remove vertical"
+                            onClick={() =>
+                              setDeleteConfirm({
+                                section: "secretaryVerticals",
+                                id: v.id,
+                                label: `Vertical "${v.title}"`,
+                              })
+                            }
+                            className="p-2 rounded-lg border border-red-500/30 text-red-300 hover:bg-red-500/10"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  });
+                })()}
+              </div>
+            )}
           </div>
         )}
 
@@ -1611,6 +2062,317 @@ export function AdminDashboardClient({
               Save Achievement
             </button>
           </form>
+        )}
+      </Modal>
+
+      {/* MANAGEMENT SECRETARY UPSERT MODAL */}
+      <Modal
+        open={Boolean(secretaryModal)}
+        onClose={() => setSecretaryModal(null)}
+        title={
+          secretaryModal?.id
+            ? "Edit Management Secretary"
+            : "Add Management Secretary"
+        }
+      >
+        {secretaryModal && (
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const ok = await mutate(
+                {
+                  section: "secretaries",
+                  action: "upsert",
+                  item: secretaryModal,
+                },
+                "Secretary profile saved"
+              );
+              if (ok) setSecretaryModal(null);
+            }}
+            className="space-y-4 text-sm"
+          >
+            <div>
+              <label className="block text-xs text-[#92949A] mb-1">
+                Full Name *
+              </label>
+              <input
+                required
+                placeholder="e.g. Nitya Sarda"
+                value={secretaryModal.name || ""}
+                onChange={(e) =>
+                  setSecretaryModal({
+                    ...secretaryModal,
+                    name: e.target.value,
+                  })
+                }
+                className="w-full rounded-xl bg-[#090909] border border-white/10 px-3.5 py-2"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs text-[#92949A] mb-1">
+                Designation *
+              </label>
+              <input
+                required
+                placeholder="e.g. Aesthetics Secretary"
+                value={secretaryModal.designation || ""}
+                onChange={(e) =>
+                  setSecretaryModal({
+                    ...secretaryModal,
+                    designation: e.target.value,
+                  })
+                }
+                className="w-full rounded-xl bg-[#090909] border border-white/10 px-3.5 py-2"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs text-[#92949A] mb-1">
+                  Vertical *
+                </label>
+                <select
+                  value={secretaryModal.verticalId || ""}
+                  onChange={(e) =>
+                    setSecretaryModal({
+                      ...secretaryModal,
+                      verticalId: e.target.value,
+                    })
+                  }
+                  className="w-full rounded-xl bg-[#090909] border border-white/10 px-3 py-2"
+                >
+                  {[...data.secretaryVerticals]
+                    .sort((a, b) => a.displayOrder - b.displayOrder)
+                    .map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {v.title}
+                      </option>
+                    ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs text-[#92949A] mb-1">
+                  Display Order
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  value={secretaryModal.displayOrder ?? 1}
+                  onChange={(e) =>
+                    setSecretaryModal({
+                      ...secretaryModal,
+                      displayOrder: Number(e.target.value) || 1,
+                    })
+                  }
+                  className="w-full rounded-xl bg-[#090909] border border-white/10 px-3 py-2"
+                />
+              </div>
+            </div>
+
+            {/* Photograph Upload or URL */}
+            <div className="rounded-xl bg-[#090909] border border-white/10 p-3.5 space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-xs font-medium text-[#F4F1EC]">
+                  Profile Photograph (Optional)
+                </span>
+                <label className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 hover:bg-[#F15A24] hover:text-[#090909] px-3 py-1.5 text-xs font-semibold cursor-pointer transition-colors">
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>{uploadingPhoto ? "Uploading..." : "Upload Image"}</span>
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    className="hidden"
+                    disabled={uploadingPhoto}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) handlePhotoUpload(file);
+                    }}
+                  />
+                </label>
+              </div>
+              <input
+                placeholder="Or paste photograph URL (/uploads/... or https://...)"
+                value={secretaryModal.photoUrl || ""}
+                onChange={(e) =>
+                  setSecretaryModal({
+                    ...secretaryModal,
+                    photoUrl: e.target.value,
+                  })
+                }
+                className="w-full rounded-lg bg-[#17191D] border border-white/10 px-3 py-2 text-xs"
+              />
+              {secretaryModal.photoUrl && (
+                <div className="flex items-center justify-between">
+                  <img
+                    src={secretaryModal.photoUrl}
+                    alt="Preview"
+                    className="w-12 h-12 rounded-xl object-cover border border-white/15"
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSecretaryModal({ ...secretaryModal, photoUrl: "" })
+                    }
+                    className="text-xs text-red-300 hover:underline"
+                  >
+                    Remove Photo
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <label className="flex items-center justify-between rounded-xl bg-[#090909] border border-white/10 px-3.5 py-2.5 text-xs">
+              <span>Published on public Team page</span>
+              <input
+                type="checkbox"
+                checked={secretaryModal.published !== false}
+                onChange={(e) =>
+                  setSecretaryModal({
+                    ...secretaryModal,
+                    published: e.target.checked,
+                  })
+                }
+                className="accent-[#F15A24] w-4 h-4"
+              />
+            </label>
+
+            <button
+              type="submit"
+              className="w-full rounded-xl bg-[#F15A24] text-[#090909] font-semibold py-2.5"
+            >
+              Save Secretary
+            </button>
+          </form>
+        )}
+      </Modal>
+
+      {/* SECRETARY VERTICAL UPSERT MODAL */}
+      <Modal
+        open={Boolean(verticalModal)}
+        onClose={() => setVerticalModal(null)}
+        title={
+          verticalModal?.id
+            ? "Edit Secretary Vertical"
+            : "Add Secretary Vertical"
+        }
+      >
+        {verticalModal && (
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const ok = await mutate(
+                {
+                  section: "secretaryVerticals",
+                  action: "upsert",
+                  item: verticalModal,
+                },
+                "Vertical saved"
+              );
+              if (ok) setVerticalModal(null);
+            }}
+            className="space-y-4 text-sm"
+          >
+            <div>
+              <label className="block text-xs text-[#92949A] mb-1">
+                Vertical Name *
+              </label>
+              <input
+                required
+                placeholder="e.g. Media & Creative"
+                value={verticalModal.title || ""}
+                onChange={(e) =>
+                  setVerticalModal({ ...verticalModal, title: e.target.value })
+                }
+                className="w-full rounded-xl bg-[#090909] border border-white/10 px-3.5 py-2"
+              />
+            </div>
+            <div>
+              <label className="block text-xs text-[#92949A] mb-1">
+                Description *
+              </label>
+              <textarea
+                required
+                rows={3}
+                placeholder="Vertical description..."
+                value={verticalModal.description || ""}
+                onChange={(e) =>
+                  setVerticalModal({
+                    ...verticalModal,
+                    description: e.target.value,
+                  })
+                }
+                className="w-full rounded-xl bg-[#090909] border border-white/10 px-3.5 py-2"
+              />
+            </div>
+            <div>
+              <label className="block text-xs text-[#92949A] mb-1">
+                Display Order
+              </label>
+              <input
+                type="number"
+                min={1}
+                value={verticalModal.displayOrder ?? 1}
+                onChange={(e) =>
+                  setVerticalModal({
+                    ...verticalModal,
+                    displayOrder: Number(e.target.value) || 1,
+                  })
+                }
+                className="w-full rounded-xl bg-[#090909] border border-white/10 px-3.5 py-2"
+              />
+            </div>
+            <button
+              type="submit"
+              className="w-full rounded-xl bg-[#F15A24] text-[#090909] font-semibold py-2.5"
+            >
+              Save Vertical
+            </button>
+          </form>
+        )}
+      </Modal>
+
+      {/* DELETE CONFIRMATION MODAL */}
+      <Modal
+        open={Boolean(deleteConfirm)}
+        onClose={() => setDeleteConfirm(null)}
+        title="Confirm Removal"
+        maxWidthClass="max-w-md"
+      >
+        {deleteConfirm && (
+          <div className="space-y-5 text-sm">
+            <p className="text-[#92949A] leading-relaxed">
+              Are you sure you want to permanently remove{" "}
+              <strong className="text-[#F4F1EC]">{deleteConfirm.label}</strong>?
+              This action updates the database immediately.
+            </p>
+            <div className="flex items-center justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setDeleteConfirm(null)}
+                className="rounded-xl border border-white/15 px-4 py-2 text-xs font-semibold text-[#F4F1EC]"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  const ok = await mutate(
+                    {
+                      section: deleteConfirm.section,
+                      action: "delete",
+                      id: deleteConfirm.id,
+                    },
+                    "Removed successfully"
+                  );
+                  if (ok) setDeleteConfirm(null);
+                }}
+                className="rounded-xl bg-red-500 hover:bg-red-600 text-white px-4 py-2 text-xs font-semibold"
+              >
+                Confirm Delete
+              </button>
+            </div>
+          </div>
         )}
       </Modal>
     </div>

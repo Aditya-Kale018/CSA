@@ -65,16 +65,55 @@ CREATE TABLE IF NOT EXISTS public.admin_profiles (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS public.secretary_verticals (
+  id TEXT PRIMARY KEY,
+  slug TEXT UNIQUE NOT NULL,
+  title TEXT NOT NULL,
+  description TEXT NOT NULL,
+  display_order INT NOT NULL DEFAULT 1,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.management_secretaries (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  designation TEXT NOT NULL,
+  vertical_id TEXT NOT NULL REFERENCES public.secretary_verticals(id) ON DELETE CASCADE,
+  photo_url TEXT,
+  display_order INT NOT NULL DEFAULT 1,
+  published BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 -- Enable Row Level Security on all tables
 ALTER TABLE public.csa_state ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.registrations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.contact_messages ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.admin_profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.secretary_verticals ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.management_secretaries ENABLE ROW LEVEL SECURITY;
 
--- Public read access for published events
+-- Public read access for published events & management secretaries
 CREATE POLICY "Public read events" ON public.events
   FOR SELECT USING (true);
+
+CREATE POLICY "Public read secretary_verticals" ON public.secretary_verticals
+  FOR SELECT USING (true);
+
+CREATE POLICY "Public read published secretaries" ON public.management_secretaries
+  FOR SELECT USING (published = true);
+
+-- Admin policies for secretary tables
+CREATE POLICY "Admin manage secretary_verticals" ON public.secretary_verticals
+  FOR ALL USING (
+    EXISTS (SELECT 1 FROM public.admin_profiles WHERE user_id = auth.uid())
+  );
+
+CREATE POLICY "Admin manage management_secretaries" ON public.management_secretaries
+  FOR ALL USING (
+    EXISTS (SELECT 1 FROM public.admin_profiles WHERE user_id = auth.uid())
+  );
 
 -- Public insert access for event registrations & contact messages
 CREATE POLICY "Public create registration" ON public.registrations

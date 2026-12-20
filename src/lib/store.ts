@@ -28,6 +28,12 @@ async function ensureLocalFile(): Promise<CsaDatabase> {
     return {
       ...SEED_DATABASE,
       ...parsed,
+      secretaryVerticals: Array.isArray(parsed.secretaryVerticals)
+        ? parsed.secretaryVerticals
+        : SEED_DATABASE.secretaryVerticals,
+      secretaries: Array.isArray(parsed.secretaries)
+        ? parsed.secretaries
+        : SEED_DATABASE.secretaries,
       settings: {
         ...SEED_DATABASE.settings,
         ...(parsed.settings ?? {}),
@@ -62,10 +68,21 @@ export async function readDatabase(): Promise<{
         .maybeSingle();
 
       if (!error && data?.payload) {
+        const parsed = data.payload as Partial<CsaDatabase>;
         return {
           db: {
             ...SEED_DATABASE,
-            ...(data.payload as Partial<CsaDatabase>),
+            ...parsed,
+            secretaryVerticals: Array.isArray(parsed.secretaryVerticals)
+              ? parsed.secretaryVerticals
+              : SEED_DATABASE.secretaryVerticals,
+            secretaries: Array.isArray(parsed.secretaries)
+              ? parsed.secretaries
+              : SEED_DATABASE.secretaries,
+            settings: {
+              ...SEED_DATABASE.settings,
+              ...(parsed.settings ?? {}),
+            },
           },
           storageMode: "supabase",
         };
