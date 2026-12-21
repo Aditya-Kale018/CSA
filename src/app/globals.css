@@ -187,6 +187,35 @@ body {
   animation-play-state: paused;
 }
 
+@keyframes csa-rise {
+  from {
+    transform: translateY(115%);
+  }
+  to {
+    transform: translateY(0%);
+  }
+}
+
+@keyframes csa-bar {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes csa-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* Focus visibility */
 :focus-visible {
   outline: 2px solid var(--csa-orange);

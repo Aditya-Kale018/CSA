@@ -11,6 +11,7 @@ import { Navbar } from "@/components/chrome/Navbar";
 import { Footer } from "@/components/chrome/Footer";
 import { ScrollProgress } from "@/components/chrome/ScrollProgress";
 import { CustomCursor } from "@/components/chrome/CustomCursor";
+import { Intro3DVeil } from "@/components/chrome/Intro3DVeil";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 
 const spaceGrotesk = Space_Grotesk({
@@ -86,6 +87,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col bg-[#090909] text-[#F4F1EC]">
         <ToastProvider>
+          <Suspense fallback={null}>
+            <Intro3DVeil />
+          </Suspense>
           <ScrollProgress />
           <CustomCursor />
           <Suspense fallback={null}>
